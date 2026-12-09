@@ -4,7 +4,7 @@
 All notable changes to Drafter are documented here.
 Versions marked with ★ were published to Hex.pm.
 
-## [Unreleased]
+## [0.6.3]
 
 ### Added
 
