@@ -12,6 +12,7 @@ defmodule Drafter.Test.Harness do
 
   alias Drafter.{Compositor, Event, EventHandler, ScreenManager, Test, ThemeManager}
   alias Drafter.Runtime.AppLoop
+  alias Drafter.Session.Context
 
   defstruct [
     :app_module,
@@ -58,12 +59,17 @@ defmodule Drafter.Test.Harness do
     * `:test_pid` - process the headless driver reports output to. Default: the
       calling process.
     * `:size` - terminal size as `{columns, rows}`. Default: `{80, 24}`.
+    * `:terminal_env` - the environment of the in-memory terminal, a map of variable
+      name to value, recorded as the session's `Drafter.Session.Context.terminal_env/0`.
+      Default: `%{}`, a terminal that names no graphics protocol and no glyph set. The
+      host's environment never reaches the app.
 
   """
   @spec start_app(module(), map(), keyword()) :: {:ok, context()} | {:error, term()}
   def start_app(app_module, props \\ %{}, opts \\ []) do
     test_pid = Keyword.get(opts, :test_pid, self())
     size = Keyword.get(opts, :size, {80, 24})
+    terminal_env = Keyword.get(opts, :terminal_env, %{})
 
     with {:ok, em} <- Event.Manager.start_link(name: nil),
          {:ok, _} <-
@@ -93,6 +99,7 @@ defmodule Drafter.Test.Harness do
       app_pid =
         spawn_link(fn ->
           propagate_pdict(session_pdict)
+          Context.put_terminal_env(terminal_env)
           run_headless_app(app_module, props)
         end)
 

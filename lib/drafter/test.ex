@@ -76,6 +76,10 @@ defmodule Drafter.Test do
     * `:size` - the terminal size as a `{columns, rows}` tuple. Default `{80, 24}`.
     * `:test_pid` - the process the headless driver notifies on each render.
       Default `self()`, which is what `await_render/2` waits on.
+    * `:terminal_env` - the in-memory terminal's environment, a map of variable name
+      to value, which the app reads through `Drafter.Session.Context.terminal_env/0`.
+      Default `%{}`: a terminal that names no graphics protocol and no glyph set,
+      whatever terminal runs the tests.
 
   No other keys are read; unknown ones are silently ignored.
 
