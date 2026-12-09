@@ -5,7 +5,7 @@ defmodule Drafter.Draw.Strip do
   Strips are the unit passed between widgets and the compositor. They track total
   display column width and a hash-based `cache_key` to skip redundant re-renders.
   Common operations include `crop/2`, `pad/2`, `combine/2`, `divide/2`, `slice/3`,
-  `center/2`, and ANSI serialisation via `to_ansi/1`.
+  `center/2`, and ANSI serialization via `to_ansi/1`.
 
       iex> alias Drafter.Draw.{Segment, Strip}
       iex> strip = Strip.new([Segment.plain("ab"), Segment.new("cd", %{bold: true})])
@@ -82,10 +82,10 @@ defmodule Drafter.Draw.Strip do
 
   @doc """
   A strip from one row of `FrenchCurve.Backend.Cells` cells, `{glyph, fg, bg}` tuples
-  with `{r, g, b}` colours.
+  with `{r, g, b}` colors.
 
-  Neighbouring cells in the same two colours become one segment, so a row of
-  block characters costs the terminal one colour change per run rather than one
+  Neighboring cells in the same two colors become one segment, so a row of
+  block characters costs the terminal one color change per run rather than one
   per cell.
 
   ## Examples
@@ -422,7 +422,7 @@ defmodule Drafter.Draw.Strip do
   end
 
   @doc """
-  The strip centred in `target_width` columns between unstyled space padding.
+  The strip centered in `target_width` columns between unstyled space padding.
 
   An odd remainder puts the extra column on the right. A strip at least as wide as
   `target_width` is cropped to it instead.

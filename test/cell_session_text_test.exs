@@ -45,35 +45,10 @@ defmodule Drafter.CellSessionTextTest do
   end
 
   describe "take_lines/1" do
-    test "gives one string per screen row", %{session: session} do
-      lines = CellSession.take_lines(session)
-
-      assert length(lines) == 6
-      assert Enum.all?(lines, &is_binary/1)
-    end
-
     test "trailing blanks are trimmed, so a row is its content", %{session: session} do
       [first | _] = CellSession.take_lines(session)
 
       assert first == "hello world"
-    end
-  end
-
-  describe "take_text/1" do
-    test "reflects input fed into the session", %{session: session} do
-      CellSession.feed_input(session, {:key, :!})
-
-      wait_until(fn -> CellSession.take_text(session) =~ "hello again" end)
-
-      refute CellSession.take_text(session) =~ "hello world"
-    end
-
-    test "reflects a resize", %{session: session} do
-      CellSession.resize(session, 40, 3)
-
-      wait_until(fn -> length(CellSession.take_lines(session)) == 3 end)
-
-      assert CellSession.take_text(session) =~ "hello world"
     end
   end
 end

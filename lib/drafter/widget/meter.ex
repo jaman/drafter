@@ -23,15 +23,15 @@ defmodule Drafter.Widget.Meter do
     * `:orientation` - `:horizontal | :vertical`. Default `:horizontal`; any value
       other than `:vertical` renders horizontally.
     * `:thresholds` - `[{float(), {r, g, b}}]` upper bounds sorted ascending before
-      use; the first bound the value is `<=` supplies the colour, and the last entry
+      use; the first bound the value is `<=` supplies the color, and the last entry
       covers everything above it. Default
       `[{0.6, {80, 200, 100}}, {0.8, {255, 200, 0}}, {1.0, {255, 60, 60}}]`.
     * `:show_value` - `t:boolean/0`, draw the rounded percentage. Default `true`.
     * `:show_label` - `t:boolean/0`, draw `:label`. Default `true`; a `nil` label
       draws nothing either way.
     * `:style` - `t:map/0`. Default `%{}`. Held on the state and never read by
-      `render/2`, which uses fixed track and text colours.
-    * `:class` - theme class atom or list of them, normalised by
+      `render/2`, which uses fixed track and text colors.
+    * `:class` - theme class atom or list of them, normalized by
       `Drafter.Style.normalize_classes/1` and reaching `mount/1` as `:classes`.
       Default `[]`. Held on the state and never read by `render/2`.
 
@@ -215,7 +215,7 @@ defmodule Drafter.Widget.Meter do
   @doc """
   Builds the props map for a `{:meter, opts}` element.
 
-  The positional argument is ignored. `:class` is normalised into the `:classes`
+  The positional argument is ignored. `:class` is normalized into the `:classes`
   key and `:__app_module__` into `:app_module`; every other option keeps its name
   and the default stated in the module doc.
 

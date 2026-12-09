@@ -169,7 +169,7 @@ defmodule Drafter.Widget.SplitPaneDivider do
   end
 
   @doc """
-  Draws the divider into `rect`, using the current theme's `:primary` colour while
+  Draws the divider into `rect`, using the current theme's `:primary` color while
   focused and `:text_muted` otherwise.
 
   A `:horizontal` divider is a one-column vertical line of `rect.height` strips; a

@@ -66,7 +66,7 @@ defmodule ChartPerf do
     count = Enum.at(@point_counts, state.selected_count)
 
     status =
-      if state.last_render_ms, do: "data update: #{state.last_render_ms}ms", else: "initialising"
+      if state.last_render_ms, do: "data update: #{state.last_render_ms}ms", else: "initializing"
 
     vertical([
       header("Chart Performance — #{format_count(count)} data points  |  #{status}"),

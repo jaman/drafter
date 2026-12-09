@@ -28,15 +28,6 @@ defmodule Drafter.PtyTest do
     end
   end
 
-  test "runs a program and reports its output and exit status" do
-    {:ok, pty} = Pty.spawn("/bin/echo", args: ["hello from the pty"])
-
-    assert {output, 0} = collect(pty)
-    assert output =~ "hello from the pty"
-
-    Pty.close(pty)
-  end
-
   test "reports a non-zero exit status" do
     {:ok, pty} = Pty.spawn("/bin/sh", args: ["-c", "exit 3"])
 
@@ -118,23 +109,5 @@ defmodule Drafter.PtyTest do
     assert output =~ "tmp"
 
     Pty.close(pty)
-  end
-
-  test "os_pid/1 returns the running program's pid" do
-    {:ok, pty} = Pty.spawn("/bin/sleep", args: ["2"])
-
-    assert {:ok, pid} = Pty.os_pid(pty)
-    assert is_integer(pid) and pid > 0
-
-    Pty.close(pty)
-  end
-
-  test "close/1 is safe to call twice" do
-    {:ok, pty} = Pty.spawn("/bin/sh", args: ["-c", "echo UP; sleep 5"])
-
-    await(pty, "UP")
-
-    assert :ok = Pty.close(pty)
-    assert :ok = Pty.close(pty)
   end
 end

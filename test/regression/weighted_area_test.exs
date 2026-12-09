@@ -14,12 +14,12 @@ defmodule Drafter.WeightedAreaTest do
     }
   end
 
-  test "single series of {value, weight} tuples rasterises (weight ignored)" do
+  test "single series of {value, weight} tuples rasterizes (weight ignored)" do
     data = [{1.0, 0.5}, {3.0, 0.4}, {2.0, 0.6}, {4.0, 0.2}]
     assert Pixel.braille_strips(area_spec(data), {20, 8}) != nil
   end
 
-  test "multi series of {value, weight} tuples rasterises" do
+  test "multi series of {value, weight} tuples rasterizes" do
     data = [
       [{1.0, 0.5}, {3.0, 0.4}, {2.0, 0.6}],
       [{2.0, 0.3}, {1.0, 0.7}, {4.0, 0.2}]

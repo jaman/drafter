@@ -80,7 +80,7 @@ to that pid directly and fall back to the registry only when no pid is present.
 
 ### Runtime backends do not implement `render/1`
 
-`render/1` is deliberately outside the `Drafter.Runtime` behaviour. Every backend
+`render/1` is deliberately outside the `Drafter.Runtime` behavior. Every backend
 turns an app state into a widget tree the same way, so the renderer calls the
 app's `render/1` directly rather than routing it through the backend.
 
@@ -92,7 +92,7 @@ stable in the data rather than by position; keys are strings, so a list keyed by
 record id does not mint an atom per record. Failing both, identity falls back to
 the widget's position in the render traversal — which is stable only while the
 shape of the tree is. Show or hide one earlier widget and every later widget
-inherits its neighbour's state.
+inherits its neighbor's state.
 
 ## Events
 
@@ -125,7 +125,7 @@ second time and moves the cursor twice.
 A container is a conduit for its children, not a handler in its own right. It
 reports `{:ok, state}` only when a child took the event and `{:bubble, state}`
 otherwise, so an event no child wanted — an application-level keyboard shortcut,
-for instance — keeps travelling up the hierarchy instead of stopping at the
+for instance — keeps traveling up the hierarchy instead of stopping at the
 container.
 
 ### Every animation tick must reach the widget
@@ -136,7 +136,7 @@ elapses. Each tick has to be pushed to the widget for the motion to exist.
 
 ## Layout
 
-### Layout units must be honoured, not ignored
+### Layout units must be honored, not ignored
 
 Percentages, fractions and `:auto` are declarable in a stylesheet. Accepting them
 in the syntax while resolving only integers is worse than not offering them at
@@ -146,7 +146,7 @@ for.
 ### Docking is a general option, not a footer special case
 
 Docking takes a component out of the normal flow and gives it the full span of
-its edge, leaving the remainder for undocked siblings. Recognising only a
+its edge, leaving the remainder for undocked siblings. Recognizing only a
 hardcoded `:footer` tag would make the feature available to exactly one widget
 and invisible to every other, so `Drafter.Layout.dock_edge/1` reads a `:dock`
 option from any component.
@@ -181,7 +181,7 @@ stale until some unrelated event moved them.
 
 ### Translucency is resolved at compositing time
 
-A terminal cell holds a single colour and there is no display-side alpha to defer
+A terminal cell holds a single color and there is no display-side alpha to defer
 to, so translucency has to be resolved where layers meet. The `:opacity` marker
 is consumed during compositing and never reaches output.
 
@@ -298,7 +298,7 @@ the start of every escape sequence — and is resolved by a short timeout.
 
 The OS signals a terminal size change the instant it happens. `SIGWINCH` is
 relayed by `Drafter.Terminal.SignalWatcher`, which handles only the signals
-Drafter cares about and leaves every other signal's default behaviour alone.
+Drafter cares about and leaves every other signal's default behavior alone.
 
 ### A wheel notch is one event
 
@@ -309,7 +309,7 @@ scroll twice per notch — the list moves two rows for one click of the wheel.
 ### Window size must be pushed to pty children
 
 A child process on the far side of a pseudoterminal learns its dimensions only
-from the kernel, and is signalled with `SIGWINCH` when they change. A multiplexer
+from the kernel, and is signaled with `SIGWINCH` when they change. A multiplexer
 or shell that resizes its panes without calling `set_winsize` leaves every child
 believing it still has the size it started with.
 

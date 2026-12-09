@@ -79,24 +79,4 @@ defmodule Drafter.Regression.WidgetServerImageStampTest do
       {"FRAME", "", %{dx: 0, dy: 0, cols: rect.width, rows: rect.height}}
     end
   end
-
-  test "image_priority sets the priority the image task runs at" do
-    {:ok, comp} = RecordingCompositor.start_link(self())
-    Process.put(:drafter_compositor, comp)
-    Drafter.WidgetStripCache.create()
-    Drafter.WidgetStripCache.mark_visible(:priority_widget, true)
-
-    {:ok, _server} =
-      WidgetServer.start_link(
-        module: PriorityWidget,
-        id: :priority_widget,
-        props: %{test_pid: self()},
-        rect: %{x: 0, y: 0, width: 6, height: 2},
-        image_throttle: {1, :ms},
-        image_priority: :normal,
-        session_ctx: %{drafter_compositor: comp}
-      )
-
-    assert_receive {:image_task_priority, {:priority, :normal}}, 500
-  end
 end

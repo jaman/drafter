@@ -38,47 +38,47 @@ defmodule Drafter.LayerCompositorANSITest do
     assert Enum.any?(styles, &(&1[:bg] == {40, 50, 60}))
   end
 
-  test "standard foreground colours are recovered" do
+  test "standard foreground colors are recovered" do
     styles = styles_of(composite_over_blank("\e[31mab\e[0m"))
     assert Enum.any?(styles, &(&1[:fg] == {205, 49, 49}))
   end
 
-  test "standard background colours are recovered" do
+  test "standard background colors are recovered" do
     styles = styles_of(composite_over_blank("\e[44mab\e[0m"))
     assert Enum.any?(styles, &(&1[:bg] == {36, 114, 200}))
   end
 
-  test "bright foreground colours are recovered" do
+  test "bright foreground colors are recovered" do
     styles = styles_of(composite_over_blank("\e[91mab\e[0m"))
     assert Enum.any?(styles, &(&1[:fg] == {241, 76, 76}))
   end
 
-  test "bright background colours are recovered" do
+  test "bright background colors are recovered" do
     styles = styles_of(composite_over_blank("\e[101mab\e[0m"))
     assert Enum.any?(styles, &(&1[:bg] == {241, 76, 76}))
   end
 
-  test "256-colour cube entries are recovered" do
+  test "256-color cube entries are recovered" do
     styles = styles_of(composite_over_blank("\e[38;5;196mab\e[0m"))
     assert Enum.any?(styles, &(&1[:fg] == {255, 0, 0}))
   end
 
-  test "256-colour greyscale ramp entries are recovered" do
+  test "256-color grayscale ramp entries are recovered" do
     styles = styles_of(composite_over_blank("\e[38;5;244mab\e[0m"))
     assert Enum.any?(styles, &(&1[:fg] == {128, 128, 128}))
   end
 
-  test "256-colour indexes below 16 map to the base palette" do
+  test "256-color indexes below 16 map to the base palette" do
     styles = styles_of(composite_over_blank("\e[38;5;1mab\e[0m"))
     assert Enum.any?(styles, &(&1[:fg] == {205, 49, 49}))
   end
 
-  test "combined attribute and colour codes both apply" do
+  test "combined attribute and color codes both apply" do
     styles = styles_of(composite_over_blank("\e[1;31mab\e[0m"))
     assert Enum.any?(styles, &(&1[:fg] == {205, 49, 49} and &1[:bold] == true))
   end
 
-  test "default-colour codes clear the colour without clearing attributes" do
+  test "default-color codes clear the color without clearing attributes" do
     styles = styles_of(composite_over_blank("\e[1;31m\e[39mab\e[0m"))
     assert Enum.any?(styles, &(&1[:bold] == true and is_nil(&1[:fg])))
   end

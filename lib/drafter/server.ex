@@ -87,6 +87,9 @@ defmodule Drafter.Server do
       the connection is closed. Default `nil`, `:ssh`'s two minutes.
     * `:ssh_opts` - further `:ssh.daemon/2` options added after the ones above, such
       as `subsystems:` to offer an SSH subsystem on the same port. Default `[]`.
+    * `:daemon` - the module implementing `Drafter.Transport.SSH.Daemon` that runs
+      each listener; `stop_ssh/2` and `stop_ssh_listening/1` call the same one.
+      Default `:ssh`.
 
   """
   @spec start_ssh(module(), keyword()) :: {:ok, pid() | [pid()]} | {:error, term()}
@@ -117,11 +120,11 @@ defmodule Drafter.Server do
   @doc """
   Starts a Telnet server hosting `app_module`, linked to the caller.
 
-  `app_module` is a module that does `use Drafter.App`. Always returns `{:ok, pid}`
-  for the acceptor process, which is linked to the caller. The socket is opened
-  inside that process, so a port already in use surfaces as an exit from the acceptor
-  rather than an `{:error, reason}` return. Each client that connects gets its own
-  session process.
+  `app_module` is a module that does `use Drafter.App`. Returns `{:ok, pid}` for the
+  acceptor process, which is linked to the caller, once it is listening. The socket
+  is opened inside that process, so a port already in use surfaces as an exit from
+  the acceptor rather than an `{:error, reason}` return. Each client that connects
+  gets its own session process.
 
   Telnet carries no authentication or encryption; bind it only where that is
   acceptable.
@@ -132,6 +135,8 @@ defmodule Drafter.Server do
     * `:mode` - `:isolated` (default) gives each client its own app state; `:shared`
       runs every client against one shared state.
     * `:mount_props` - `map()` handed to each session's `mount/1`. Default `%{}`.
+    * `:tcp` - the module implementing `Drafter.Transport.TCP` that listens and
+      carries each connection. Default `Drafter.Transport.GenTCP`.
 
   """
   @spec start_telnet(module(), keyword()) :: {:ok, pid()}

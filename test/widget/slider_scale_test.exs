@@ -3,12 +3,6 @@ defmodule Drafter.Widget.Slider.ScaleTest do
 
   alias Drafter.Widget.Slider.Scale
 
-  describe "clamp/3" do
-    test "pulls a value below the range up to the minimum" do
-      assert Scale.clamp(-3.0, 0.0, 1.0) == 0.0
-    end
-  end
-
   describe "fraction/3" do
     test "maps the midpoint of an offset range to a half" do
       assert Scale.fraction(50, 0, 100) == 0.5

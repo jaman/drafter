@@ -39,7 +39,7 @@ defmodule Drafter.CharacterWidth do
   this and can be run against a candidate module.
   """
 
-  @typedoc "A module implementing this behaviour."
+  @typedoc "A module implementing this behavior."
   @type implementation :: module()
 
   @doc "Columns one grapheme cluster occupies. Zero for an empty string."

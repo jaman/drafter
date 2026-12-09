@@ -22,17 +22,17 @@ defmodule Drafter.Style.CSSParser do
 
   ## Property values
 
-  Recognised in this order:
+  Recognized in this order:
 
   - `true` and `false` — booleans
-  - `#rgb` and `#rrggbb` — an RGB triple. Other hex lengths are not colours.
+  - `#rgb` and `#rrggbb` — an RGB triple. Other hex lengths are not colors.
   - `rgb(r, g, b)` — an RGB triple, provided each component is at most 255
   - `rgba(r, g, b, a)` — an `{:rgba, {r, g, b}, alpha}` triple, `alpha` a float
   - a run of digits — an integer
   - digits, a dot and digits — a float
   - anything else — `Drafter.Style.normalize_class/1`, giving an atom
 
-  A value that is not a colour but looks like one, such as `#ff00`, falls through to
+  A value that is not a color but looks like one, such as `#ff00`, falls through to
   the atom case rather than failing.
 
   ## Errors
@@ -47,7 +47,7 @@ defmodule Drafter.Style.CSSParser do
   @type parse_result :: {:ok, Stylesheet.t()} | {:error, String.t()}
 
   @typedoc """
-  A colour parse, `:error` rather than an error tuple when the string is not of
+  A color parse, `:error` rather than an error tuple when the string is not of
   that form.
   """
   @type color_result :: {:ok, Drafter.Style.rgb()} | :error
@@ -333,7 +333,7 @@ defmodule Drafter.Style.CSSParser do
   Parse a `#rgb` or `#rrggbb` string into an RGB triple.
 
   Each digit of the three-digit form is doubled, so `#f00` and `#ff0000` are the
-  same colour. Case is ignored. Returns `:error` for any other length, for a string
+  same color. Case is ignored. Returns `:error` for any other length, for a string
   with a non-hex digit, and for a string that does not start with `#`.
 
   ## Examples

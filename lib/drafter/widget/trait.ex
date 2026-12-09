@@ -1,6 +1,6 @@
 defmodule Drafter.Widget.Trait do
   @moduledoc """
-  Behaviour for composable widget traits.
+  Behavior for composable widget traits.
 
   Traits are reusable capabilities that can be composed onto widgets.
   Each trait manages its own slice of state, handles specific events,
@@ -285,7 +285,7 @@ defmodule Drafter.Widget.Trait do
   @doc """
   Whether a bitmap built by `build_bitmap/1` carries the bit for `event_type`.
 
-  Recognised event types are `:scroll`, `:keyboard`, `:char`, `:click`, `:drag`,
+  Recognized event types are `:scroll`, `:keyboard`, `:char`, `:click`, `:drag`,
   `:hover`, `:press`, `:mouse_up`, `:focus` and `:blur`. `:focus` and `:blur` share
   one bit, so a bitmap that answers `true` for either answers `true` for both. Any
   other atom is always `false`.

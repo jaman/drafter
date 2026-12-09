@@ -13,7 +13,7 @@ defmodule Drafter.Session.SharedState do
   ## Options
 
     * `:mount_props` - map passed to the app's `mount/1` to build the initial shared
-      state. Default: `%{}`. Only honoured by the caller that actually starts the
+      state. Default: `%{}`. Only honored by the caller that actually starts the
       server; ignored once one is running.
 
   """

@@ -4,7 +4,7 @@ defmodule Drafter.Widget.Chart do
 
   Supported chart types: `:line`, `:braille`, `:step`, `:area`, `:braille_area`,
   `:bar`, `:clustered_bar`, `:stacked_bar`, `:range_bar`, `:scatter`, `:bubble`,
-  `:histogram`, `:heatmap`, and `:candlestick`. Any unrecognised value renders as
+  `:histogram`, `:heatmap`, and `:candlestick`. Any unrecognized value renders as
   `:line`.
 
   Every chart is drawn once as shapes and then painted at the resolution of the
@@ -56,7 +56,7 @@ defmodule Drafter.Widget.Chart do
 
   Pass a list of series (each a list of values) to `:data` for `:line`,
   `:clustered_bar`, `:stacked_bar`, and `:scatter`. Each series is rendered in its
-  own colour cycling through `:colors`. If `:colors` is empty a built-in palette of
+  own color cycling through `:colors`. If `:colors` is empty a built-in palette of
   six hues is used.
 
       chart([series_a, series_b, series_c],
@@ -115,13 +115,13 @@ defmodule Drafter.Widget.Chart do
     * `:max_value` — explicit Y maximum. Default `nil`, auto-detected from the data
       with 5% padding on each side. When the resolved minimum equals the maximum the
       range is widened by `0.001` either way
-    * `:color` — `{r, g, b}` primary colour for single-series charts. Default `nil`,
+    * `:color` — `{r, g, b}` primary color for single-series charts. Default `nil`,
       falling back to the theme and then to `{100, 200, 255}`
     * `:colors` — list of `{r, g, b}` tuples, one per series for multi-series types;
       the first entry overrides `:color` for single-series bar/scatter/area.
       Default `[]`
     * `:show_axes` — `t:boolean/0`, draw axis lines and the zero-line when the range
-      spans zero. Default `false`. Reserves two rows and a labelled left column
+      spans zero. Default `false`. Reserves two rows and a labeled left column
     * `:show_labels` — `t:boolean/0`, draw axis tick labels. Default `false`
     * `:title` — `t:String.t/0` displayed on a row above the chart. Default `nil`;
       an empty string is treated the same as `nil`
@@ -130,12 +130,12 @@ defmodule Drafter.Widget.Chart do
     * `:orientation` — `:vertical` (default) or `:horizontal`; applies to
       `:bar`, `:clustered_bar`, `:stacked_bar` and `:range_bar` only, and every
       other chart type falls back to the vertical renderer
-    * `:bar_labels` — list of strings labelling each bar or group, shown when
+    * `:bar_labels` — list of strings labeling each bar or group, shown when
       `show_labels: true`. Default `[]`
     * `:show_values` — `t:boolean/0`, show the numeric value after each bar of a
       horizontal bar chart. Default `false`
-    * `:fill_opacity` — how strongly an area's fill shows its series colour over
-      the chart background, `0.0` (background) to `1.0` (the series colour).
+    * `:fill_opacity` — how strongly an area's fill shows its series color over
+      the chart background, `0.0` (background) to `1.0` (the series color).
       Default `0.6`
     * `:animated` — `t:boolean/0`. A `:line`, `:area` or `:step` chart of one series
       rotates its points by one every `:animation_speed` milliseconds, in every
@@ -181,7 +181,7 @@ defmodule Drafter.Widget.Chart do
       `:classes`. Default `[]`
     * `:renderer` — rendering backend for this chart: `:text` (braille, or `:quad`
       blocks with `pixel_style: :quadrant`), `:braille`, `:half` / `:quad` / `:sextant` / `:octant` (block
-      characters of that `FrenchCurve.Backend.Cells` set, two colours per cell), `:pixel` / `:auto` (best terminal graphics available —
+      characters of that `FrenchCurve.Backend.Cells` set, two colors per cell), `:pixel` / `:auto` (best terminal graphics available —
       kitty/iTerm2/sixel image, falling back to braille), or `:iterm2` / `:kitty` /
       `:sixel` to force a protocol. Overrides the runtime `mode:` config, but the
       `DRAFTER_MODE` env var still forces over it. When unset, the global mode applies:
@@ -420,7 +420,7 @@ defmodule Drafter.Widget.Chart do
   cursor row for horizontal bars. The cursor column is highlighted and a panel
   beside it, to the right when it fits and otherwise to the left, lists the label
   (the `:bar_labels` entry for a bar chart, else the `:x_labels` entry, else
-  `#index`) and each series' colour, name (`:series_names`) and value
+  `#index`) and each series' color, name (`:series_names`) and value
   (`:readout_format`; a range bar shows `low – high`), ordered by `:readout_sort`. A
   chart drawn as an image has the panel drawn into the image. Returns
   `{:noreply, state}` when the cursor cell is unchanged.
@@ -544,7 +544,7 @@ defmodule Drafter.Widget.Chart do
   `data` is used as `:data` when it is a list, and otherwise `opts[:data]` is used,
   which is what lets `chart(chart_type: :line, data: values)` work. `:width` and
   `:height` default to the parent rect passed as `:__rect__`, itself defaulting to
-  `%{width: 80, height: 20}`. `:class` is normalised into `:classes`,
+  `%{width: 80, height: 20}`. `:class` is normalized into `:classes`,
   `:__app_module__` becomes `:app_module`, and `:_render_timestamp` is stamped
   from the monotonic clock for an `:animated` chart and is `0` otherwise, so a chart
   that is not animated keeps the same props while its data does not change.
@@ -640,7 +640,7 @@ defmodule Drafter.Widget.Chart do
   `:text` or `:braille` chart draws braille, two by four dots per cell (`:text` with
   `pixel_style: :quadrant` draws `:quad` blocks); a cell-set chart draws that set's
   blocks. The y axis, the x axis line and the title row are drawn around the plot
-  area when `:show_axes` and `:title` ask for them, labelled with the value range
+  area when `:show_axes` and `:title` ask for them, labeled with the value range
   the chart was drawn against.
   """
   @spec render(t() | Drafter.Widget.props(), Drafter.Widget.rect()) :: [Strip.t()]

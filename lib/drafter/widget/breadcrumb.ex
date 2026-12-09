@@ -4,7 +4,7 @@ defmodule Drafter.Widget.Breadcrumb do
 
   Items are displayed as a single line separated by a configurable separator
   string. The last item is highlighted as the active/current crumb using the
-  theme's primary colour and bold weight. When items exceed the available
+  theme's primary color and bold weight. When items exceed the available
   width, the leftmost crumbs are replaced with an ellipsis (`...`).
 
   ## Component tag
@@ -89,7 +89,7 @@ defmodule Drafter.Widget.Breadcrumb do
             focused_index: 0
 
   @doc """
-  Builds the breadcrumb state from `props`, normalising `:items` so that every entry
+  Builds the breadcrumb state from `props`, normalizing `:items` so that every entry
   is a `{label, id}` tuple.
 
   `:focused_index` always starts at `0`, whatever `props` contains.
@@ -273,7 +273,7 @@ defmodule Drafter.Widget.Breadcrumb do
   @doc """
   Turns the `{:breadcrumb, items, opts}` element into a props map for `mount/1`.
 
-  `items` is the positional argument. `:class` is normalised into `:classes`,
+  `items` is the positional argument. `:class` is normalized into `:classes`,
   `:on_click` is wrapped by `Drafter.Widget.Callback.wrap_1/1`, and
   `:__app_module__` becomes `:app_module`.
 

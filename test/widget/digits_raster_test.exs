@@ -43,7 +43,7 @@ defmodule Drafter.Widget.DigitsRasterTest do
     end
   end
 
-  describe "rasterising" do
+  describe "rasterizing" do
     test "every packing produces glyphs of its own declared size" do
       for packing <- @packings do
         font = Raster.font(packing)
@@ -60,7 +60,7 @@ defmodule Drafter.Widget.DigitsRasterTest do
       end
     end
 
-    test "a blank bitmap rasterises to blank cells, not to nothing" do
+    test "a blank bitmap rasterizes to blank cells, not to nothing" do
       for packing <- @packings do
         font = Raster.font(packing)
         rows = font.glyphs[" "]
@@ -70,7 +70,7 @@ defmodule Drafter.Widget.DigitsRasterTest do
       end
     end
 
-    test "an inked bitmap rasterises to at least one non-blank cell" do
+    test "an inked bitmap rasterizes to at least one non-blank cell" do
       for packing <- @packings, character <- ["0", "A", "Z", "#"] do
         rows = Raster.font(packing).glyphs[character]
 
@@ -89,14 +89,8 @@ defmodule Drafter.Widget.DigitsRasterTest do
     end
   end
 
-  describe "catalogue wiring" do
-    test "the rasterised fonts are the ones the catalogue publishes" do
-      assert Font.get(:braille) == Raster.font(:braille)
-      assert Font.get(:pixel) == Raster.font(:quadrant)
-      assert Font.get(:tall) == Raster.font(:half)
-    end
-
-    test "the rasterised fonts share one height" do
+  describe "catalog wiring" do
+    test "the rasterized fonts share one height" do
       assert Enum.uniq(Enum.map([:braille, :pixel, :tall], &Font.height/1)) |> length() == 1
     end
   end

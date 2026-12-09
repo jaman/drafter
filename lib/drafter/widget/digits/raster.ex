@@ -1,6 +1,6 @@
 defmodule Drafter.Widget.Digits.Raster do
   @moduledoc """
-  Rasterises `Drafter.Widget.Digits.Bitmap` glyphs into terminal cells.
+  Rasterizes `Drafter.Widget.Digits.Bitmap` glyphs into terminal cells.
 
   Three packings put multiple pixels in one cell: `:braille` (2×4), `:quadrant`
   (2×2), and `:half` (1×2). The chart pixel packer supplies the cell
@@ -46,7 +46,7 @@ defmodule Drafter.Widget.Digits.Raster do
   def cell_pixels(:half), do: {1, 2}
 
   @doc """
-  Divisors applied to the bitmap before rasterising, as `{x, y}`.
+  Divisors applied to the bitmap before rasterizing, as `{x, y}`.
 
   `:braille` reads the bitmap at full resolution. The coarser packings halve the
   rows; a shrunk pixel is lit when any pixel it covers was lit.
@@ -57,7 +57,7 @@ defmodule Drafter.Widget.Digits.Raster do
   def shrink(:half), do: {1, 2}
 
   @doc """
-  Rasterise every bitmap into a font map for `Drafter.Widget.Digits.Font`.
+  Rasterize every bitmap into a font map for `Drafter.Widget.Digits.Font`.
 
   Returns `%{height: rows, width: columns, glyphs: %{character => [row, ...]}}`.
   """
@@ -76,7 +76,7 @@ defmodule Drafter.Widget.Digits.Raster do
     %{height: rows, width: columns, glyphs: glyphs}
   end
 
-  @doc "Rasterise one set of lit pixels into `rows` strings of `columns` cells."
+  @doc "Rasterize one set of lit pixels into `rows` strings of `columns` cells."
   @spec glyph(packing(), MapSet.t(), pos_integer(), pos_integer()) :: [String.t()]
   def glyph(packing, lit, columns, rows) do
     shrunk = shrink_pixels(lit, shrink(packing))

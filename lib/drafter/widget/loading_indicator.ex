@@ -3,7 +3,7 @@ defmodule Drafter.Widget.LoadingIndicator do
   Renders an animated spinner with an optional label.
 
   The spinner frame is read from the monotonic clock at render time, one frame per
-  100 ms. An optional colour gradient cycles through the provided colours on its own
+  100 ms. An optional color gradient cycles through the provided colors on its own
   clock, independent of the spinner frame. While `:running` is false both the frame
   and the gradient step are pinned to `0`.
 
@@ -26,11 +26,11 @@ defmodule Drafter.Widget.LoadingIndicator do
     * `:spinner_type` - `:default` (default), `:dots`, `:line`, `:points`, `:arrow`
       or `:bounce`. `:arrow` and `:bounce` use built-in four-frame sets; the rest
       come from the character set, with `:default` mapping to its `:dots` frames,
-      `:dots` to its `:braille` frames, and anything unrecognised to `:dots`
+      `:dots` to its `:braille` frames, and anything unrecognized to `:dots`
     * `:running` - `t:boolean/0`, whether the spinner animates. Default `true`
-    * `:gradient_colors` - list of `{r, g, b}` tuples to cycle the spinner colour
-      through. Default `nil`, leaving the spinner the computed theme colour. A
-      one-colour list is used as a constant colour
+    * `:gradient_colors` - list of `{r, g, b}` tuples to cycle the spinner color
+      through. Default `nil`, leaving the spinner the computed theme color. A
+      one-color list is used as a constant color
     * `:gradient_speed` - milliseconds per gradient step. Default `50`
     * `:style` - `t:map/0` of style properties. Default `%{}`
     * `:class` - theme class atom or list of them, reaching `mount/1` as
@@ -269,7 +269,7 @@ defmodule Drafter.Widget.LoadingIndicator do
   @doc """
   Turns the `{:loading_indicator, opts}` element into a props map for `mount/1`.
 
-  The positional argument is ignored. `:class` is normalised into `:classes` and a
+  The positional argument is ignored. `:class` is normalized into `:classes` and a
   fresh `:_render_timestamp` is stamped from the monotonic clock.
 
       iex> props = Drafter.Widget.LoadingIndicator.from_component_opts(nil, text: "Wait")

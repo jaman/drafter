@@ -23,7 +23,7 @@ defmodule Drafter.Terminal.DriverInputTest do
     {:ok, stub} = StubEventManager.start_link(self())
 
     stop_driver()
-    {:ok, driver} = Driver.start_link(event_manager: stub)
+    {:ok, driver} = Driver.start_link(event_manager: stub, terminal_size: fn -> {80, 24} end)
     on_exit(fn -> stop_quietly(driver) end)
 
     {:ok, driver: driver}

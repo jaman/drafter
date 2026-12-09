@@ -41,7 +41,7 @@ defmodule Drafter.Widget.SourceList do
 
   The list fills the height it is given. A title wider than its row ends in `…`.
 
-  ## Colours
+  ## Colors
 
   From the stylesheet: `source_list` (the list's text and background),
   `source_list::heading`, `source_list::icon`, `source_list::item:selected` (the

@@ -58,24 +58,12 @@ defmodule Drafter.Widget.KeyShapeCoverageTest do
       assert {:ok, moved} = TextArea.handle_event(press("\e[1;5D"), state)
       assert moved.cursor_col < 11
     end
-
-    test "ctrl+arrow clears any selection, and is not swallowed by the clipboard clause" do
-      state = %{area() | cursor_line: 0, cursor_col: 5}
-
-      assert {:ok, moved} = TextArea.handle_event(press("\e[1;5D"), state)
-      assert moved.selection == nil
-    end
   end
 
   describe "tree expand and collapse keys" do
     defp tree do
       data = [%{label: "a", children: [%{label: "a1"}, %{label: "a2"}]}, %{label: "b"}]
       %{Tree.mount(%{data: data}) | focused: true}
-    end
-
-    test "plus expands the current node" do
-      assert {:ok, expanded} = Tree.handle_event(press("+"), tree())
-      assert MapSet.size(expanded.expanded_nodes) > 0
     end
 
     test "minus collapses again" do

@@ -284,9 +284,9 @@ A string is typed one character at a time, an atom is a named key (`:enter`, `:d
 
 ## Appearance
 
-Colours come from the active `Drafter.Theme` and symbols from the active skin, so
+Colors come from the active `Drafter.Theme` and symbols from the active skin, so
 `Drafter.ThemeManager.set_theme/1` changes prompts too. The `:ascii` skin gives 7-bit
-symbols. Setting `NO_COLOR` removes the colours. Every function takes `style:` with
+symbols. Setting `NO_COLOR` removes the colors. Every function takes `style:` with
 overrides; see `Drafter.Prompt.Style`.
 
 Two settings have defaults in the application environment:

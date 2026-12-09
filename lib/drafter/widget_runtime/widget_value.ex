@@ -8,7 +8,7 @@ defmodule Drafter.WidgetValue do
   `Drafter.set_widget_value/2` and the app loop's own value lookup all come through
   here, so every path answers alike.
 
-  Recognised shapes, in order:
+  Recognized shapes, in order:
 
     * `:text` — that string. `text_input`, `text_area`, `label`, `button`, `link`,
       `loading_indicator`, `digits`, `placeholder`.

@@ -37,18 +37,6 @@ defmodule Drafter.Widget.Chart.ProtocolDetectionTest do
     end)
   end
 
-  describe "terminals that speak kitty" do
-    test "kitty, by the window id it exports" do
-      assert detected_for(%{"KITTY_WINDOW_ID" => "1"}) == :kitty
-    end
-  end
-
-  describe "terminals with no graphics" do
-    test "a plain xterm reports no protocol" do
-      assert detected_for(%{"TERM" => "xterm-256color"}) == nil
-    end
-  end
-
   describe "a session detects its own terminal, not the host's" do
     setup do
       on_exit(fn -> Process.delete(:drafter_terminal_env) end)

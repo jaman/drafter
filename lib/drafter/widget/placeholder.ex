@@ -1,8 +1,8 @@
 defmodule Drafter.Widget.Placeholder do
   @moduledoc """
-  Renders a coloured placeholder block useful during development and layout design.
+  Renders a colored placeholder block useful during development and layout design.
 
-  Each placeholder is assigned a distinct pastel background colour derived from
+  Each placeholder is assigned a distinct pastel background color derived from
   a number embedded in its text label. Text is centered vertically and horizontally
   inside the block, and an optional border can be drawn around the content area.
 
@@ -19,7 +19,7 @@ defmodule Drafter.Widget.Placeholder do
   ## Options
 
     * `:text` - `t:String.t/0` label drawn in the middle row. Default
-      `"Placeholder"`. The first run of digits in the text picks the pastel colour:
+      `"Placeholder"`. The first run of digits in the text picks the pastel color:
       `"Placeholder 3"` takes the third entry, text with no digits takes the first.
     * `:label` - `t:String.t/0` alias for `:text`, read only by
       `from_component_opts/2` and taking precedence over `:text`. Default: the value
@@ -28,12 +28,12 @@ defmodule Drafter.Widget.Placeholder do
       computing the content area. Default `2`. Nothing is drawn once
       `2 * padding` reaches the rect width or height.
     * `:align` - `:left | :center | :right`. Default `:center`. Stored on the state
-      and returned by `mount/1`, but `render/2` always centres the text.
+      and returned by `mount/1`, but `render/2` always centers the text.
     * `:border` - `t:boolean/0`, draw a box border around the content area. Default
       `false`.
     * `:style` - `t:map/0` of style attributes applied to every segment. Default
       through `mount/1` is the auto-generated `%{fg: ..., bg: ...}` pastel pair;
-      default through the component tag is `%{}`, which discards the pastel colour.
+      default through the component tag is `%{}`, which discards the pastel color.
 
   Only `:text` is live-updatable through the component tree:
   `update_props_from_mount/3` returns `:text` alone. `update/2` called directly
@@ -110,7 +110,7 @@ defmodule Drafter.Widget.Placeholder do
   Draws the block into `rect`.
 
   Returns `[]` when `2 * padding` leaves no content width or height. Without a
-  border the result has one strip per content row, with the text centred on the
+  border the result has one strip per content row, with the text centered on the
   middle row. With a border the result has `content_height + 2` strips: a top rule,
   the bordered rows, and a bottom rule.
   """
@@ -123,7 +123,7 @@ defmodule Drafter.Widget.Placeholder do
   Merges `props` into `state` and returns the result.
 
   Every key in `props` replaces the one on the state, including `:style`, so the
-  pastel colour chosen at mount is only kept while `:style` stays absent.
+  pastel color chosen at mount is only kept while `:style` stays absent.
 
       iex> state = Drafter.Widget.Placeholder.mount(%{text: "x", style: %{}})
       iex> Drafter.Widget.Placeholder.update(%{text: "y", border: true}, state)
@@ -171,7 +171,7 @@ defmodule Drafter.Widget.Placeholder do
   `:text`, both defaulting to `"Placeholder"`; then `:padding` (default `2`),
   `:align` (default `:center`), `:border` (default `false`) and `:style`
   (default `%{}`). Because `:style` is always present in the result, a placeholder
-  built from the component tag never picks up the pastel colour `mount/1` would
+  built from the component tag never picks up the pastel color `mount/1` would
   otherwise generate.
 
       iex> Drafter.Widget.Placeholder.from_component_opts(nil, [])

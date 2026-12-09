@@ -27,10 +27,10 @@ defmodule Drafter.Widget.Pretty do
     * `:data` - the term to display. Default `nil`, which renders the text `nil`.
       Supplied positionally through the `pretty/2` element.
     * `:expand` - `t:boolean/0`, put one entry per line. Default `false`.
-    * `:syntax_highlighting` - `t:boolean/0`, colour the tokens. Default `true`.
+    * `:syntax_highlighting` - `t:boolean/0`, color the tokens. Default `true`.
     * `:style` - `t:map/0` of style overrides passed to the theme computation.
       Default `%{}`.
-    * `:class` - theme class atom or list of them, normalised by
+    * `:class` - theme class atom or list of them, normalized by
       `Drafter.Style.normalize_classes/1` and reaching `mount/1` as `:classes`.
       Default `[]`.
     * `:height` - `t:pos_integer/0` read only by `preferred_height/2`, never by
@@ -169,7 +169,7 @@ defmodule Drafter.Widget.Pretty do
 
   `data` becomes `:data` as it stands and is never re-read from `opts`, so
   `pretty(data: term)` leaves `:data` as the keyword list itself only if the
-  renderer passes it positionally. `:class` is normalised into `:classes` and
+  renderer passes it positionally. `:class` is normalized into `:classes` and
   `:__app_module__` becomes `:app_module`.
 
       iex> props = Drafter.Widget.Pretty.from_component_opts(%{a: 1}, expand: true)
@@ -229,10 +229,10 @@ defmodule Drafter.Widget.Pretty do
   @syntax_color_lookup Map.new(@syntax_colors, fn {k, v} -> {Atom.to_string(k), v} end)
 
   @doc """
-  The `{r, g, b}` colour for a `"{token_kind}"` marker.
+  The `{r, g, b}` color for a `"{token_kind}"` marker.
 
   `spec` must start with `{` — anything else raises `FunctionClauseError`. An
-  unknown token kind falls back to the `:default` colour, `{200, 200, 200}`.
+  unknown token kind falls back to the `:default` color, `{200, 200, 200}`.
 
       iex> Drafter.Widget.Pretty.parse_color_spec("{integer}")
       {181, 206, 168}
@@ -331,7 +331,7 @@ defmodule Drafter.Widget.Pretty do
   end
 
   @doc """
-  The token colour table, keyed by token kind.
+  The token color table, keyed by token kind.
 
       iex> Drafter.Widget.Pretty.syntax_colors() |> Map.keys() |> Enum.sort()
       [:atom, :boolean, :default, :float, :integer, :keyword_key, :map_key, nil, :separator, :string, :struct_name]
@@ -346,7 +346,7 @@ defmodule Drafter.Widget.Pretty do
   Formats `data` into the widget's marked-up text.
 
   With `highlight` set, each token is followed by a `§{kind}` marker that
-  `render/2` turns into a colour; without it the result is plain text. `expand`
+  `render/2` turns into a color; without it the result is plain text. `expand`
   puts one entry of a collection per line.
 
   Handles `nil`, booleans, atoms, integers, floats, binaries, lists, keyword lists,

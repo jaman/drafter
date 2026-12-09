@@ -8,9 +8,10 @@ defmodule Drafter.Transport.SSHAccountsTest do
   use ExUnit.Case, async: false
 
   alias Drafter.Accounts
+  alias Drafter.TestSupport.{FakeSSHDaemon, FakeSSHTerminal}
 
   @moduletag :ssh
-  @moduletag timeout: 60_000
+  @moduletag :tmp_dir
 
   defmodule Whoami do
     @moduledoc false
@@ -22,129 +23,82 @@ defmodule Drafter.Transport.SSHAccountsTest do
     def handle_event(_event, state), do: {:noreply, state}
   end
 
-  setup do
-    :ssh.start()
+  setup %{tmp_dir: tmp_dir} do
+    {:ok, accounts} =
+      Accounts.start_link(path: Path.join(tmp_dir, "accounts.bin"), iterations: 1_000)
 
-    dir =
-      Path.join(
-        System.tmp_dir!(),
-        "drafter_ssh_accounts_#{System.os_time(:nanosecond)}_#{System.unique_integer([:positive])}"
-      )
-
-    File.mkdir_p!(dir)
-    {:ok, accounts} = Accounts.start_link(path: Path.join(dir, "accounts.bin"), iterations: 1_000)
     :ok = Accounts.register(accounts, "bob", "bobs password", %{seat: 24})
-
-    port = 39_000 + :rand.uniform(900)
 
     {:ok, daemon} =
       Drafter.Server.start_ssh(Whoami,
-        port: port,
+        daemon: FakeSSHDaemon,
+        system_dir: tmp_dir,
         auth: {:accounts, accounts},
         register_as: "new"
       )
 
-    Process.sleep(500)
+    on_exit(fn -> Drafter.Server.stop_ssh(daemon) end)
 
-    on_exit(fn ->
-      :ssh.stop_daemon(daemon)
-      File.rm_rf!(dir)
-    end)
-
-    {:ok, port: port, accounts: accounts}
+    {:ok, accounts: accounts, options: FakeSSHDaemon.options(daemon)}
   end
 
-  defp connect(port, user, password) do
-    :ssh.connect(
-      ~c"127.0.0.1",
-      port,
-      [
-        user: to_charlist(user),
-        password: to_charlist(password),
-        silently_accept_hosts: true,
-        user_interaction: false,
-        auth_methods: ~c"password"
-      ],
-      5000
-    )
+  defp open(options, user) do
+    {:ok, terminal} = FakeSSHTerminal.open(Keyword.fetch!(options, :shell), user)
+    {:ok, _} = collect_until(terminal, FrenchCurve.Capability.probe())
+    FakeSSHTerminal.type(terminal, "\e[?62;22c")
+    terminal
   end
 
-  defp open_shell(conn) do
-    {:ok, channel} = :ssh_connection.session_channel(conn, 5000)
-    :ssh_connection.ptty_alloc(conn, channel, term: ~c"xterm", width: 80, height: 24)
-    :ok = :ssh_connection.shell(conn, channel)
-    channel
-  end
-
-  defp collect_until(conn, channel, marker, seen \\ "") do
+  defp collect_until(terminal, marker, seen \\ "") do
     receive do
-      {:ssh_cm, ^conn, {:data, ^channel, 0, data}} ->
+      {FakeSSHTerminal, ^terminal, {:data, data}} ->
         seen = seen <> data
 
         if String.contains?(seen, marker),
           do: {:ok, seen},
-          else: collect_until(conn, channel, marker, seen)
+          else: collect_until(terminal, marker, seen)
 
-      {:ssh_cm, ^conn, _other} ->
-        collect_until(conn, channel, marker, seen)
+      {FakeSSHTerminal, ^terminal, :closed} ->
+        {:closed, seen}
     after
       5_000 -> {:timeout, seen}
     end
   end
 
-  defp answer_probe(conn, channel) do
-    {:ok, _} = collect_until(conn, channel, FrenchCurve.Capability.probe())
-    :ssh_connection.send(conn, channel, "\e[?62;22c")
-  end
-
   test "a stranger registers on first connection and plays under the new name",
-       %{port: port, accounts: accounts} do
-    {:ok, conn} = connect(port, "new", "anything")
-    channel = open_shell(conn)
-    answer_probe(conn, channel)
+       %{options: options, accounts: accounts} do
+    terminal = open(options, "new")
 
-    assert {:ok, _} = collect_until(conn, channel, "Create an account")
+    assert {:ok, _} = collect_until(terminal, "Create an account")
 
-    :ssh_connection.send(conn, channel, "alice\tcorrect horse\tcorrect horse\r")
+    FakeSSHTerminal.type(terminal, "alice\tcorrect horse\tcorrect horse\r")
 
-    assert {:ok, _} = collect_until(conn, channel, "user=alice")
+    assert {:ok, _} = collect_until(terminal, "user=alice")
     assert {:ok, %{username: "alice"}} = Accounts.authenticate(accounts, "alice", "correct horse")
-
-    :ssh_connection.send(conn, channel, "\x03")
-    :ssh.close(conn)
   end
 
-  test "an account logs in with its props in the mount props", %{port: port} do
-    {:ok, conn} = connect(port, "bob", "bobs password")
-    channel = open_shell(conn)
-    answer_probe(conn, channel)
+  test "an account logs in with its props in the mount props", %{options: options} do
+    terminal = open(options, "bob")
 
-    assert {:ok, _} = collect_until(conn, channel, "user=bob")
-
-    :ssh_connection.send(conn, channel, "\x03")
-    :ssh.close(conn)
+    assert {:ok, _} = collect_until(terminal, "user=bob")
   end
 
-  test "a wrong password and an unknown user are both refused as a denial, not a server error", %{
-    port: port
-  } do
-    assert {:error, reason} = connect(port, "bob", "not bobs password")
-    refute to_string(reason) =~ "Internal error"
-    assert {:error, reason} = connect(port, "nobody", "bobs password")
-    refute to_string(reason) =~ "Internal error"
-    assert {:ok, conn} = connect(port, "bob", "bobs password")
-    :ssh.close(conn)
+  test "a wrong password and an unknown user are both refused as a denial, not a server error",
+       %{options: options} do
+    check_password = Keyword.fetch!(options, :pwdfun)
+    peer = {{127, 0, 0, 1}, 50_000}
+
+    assert {false, _failures} = check_password.(~c"bob", ~c"not bobs password", peer, :undefined)
+    assert {false, _failures} = check_password.(~c"nobody", ~c"bobs password", peer, :undefined)
+    assert check_password.(~c"bob", ~c"bobs password", peer, :undefined) == true
   end
 
-  test "cancelling registration ends the session", %{port: port} do
-    {:ok, conn} = connect(port, "new", "anything")
-    channel = open_shell(conn)
-    answer_probe(conn, channel)
-    assert {:ok, _} = collect_until(conn, channel, "Create an account")
+  test "cancelling registration ends the session", %{options: options} do
+    terminal = open(options, "new")
+    assert {:ok, _} = collect_until(terminal, "Create an account")
 
-    :ssh_connection.send(conn, channel, "\e")
+    FakeSSHTerminal.type(terminal, "\e")
 
-    assert_receive {:ssh_cm, ^conn, {:closed, ^channel}}, 5_000
-    :ssh.close(conn)
+    assert_receive {FakeSSHTerminal, ^terminal, :closed}, 5_000
   end
 end

@@ -39,7 +39,7 @@ defmodule Drafter.Widget.MaskedInput do
       raw value when `enter` is pressed. Default `nil`.
     * `:style` - `t:map/0` of style overrides passed to the theme computation.
       Default `%{}`.
-    * `:class` - theme class atom or list of them, normalised by
+    * `:class` - theme class atom or list of them, normalized by
       `Drafter.Style.normalize_classes/1` and reaching `mount/1` as `:classes`.
       Default `[]`.
     * `:focused` - `t:boolean/0` read by `mount/1`. Default `false`. Every editing
@@ -199,7 +199,7 @@ defmodule Drafter.Widget.MaskedInput do
   would otherwise generate.
 
   A plain props map is passed through `mount/1` first, so the returned state is
-  always a `t:t/0`. Recognised events:
+  always a `t:t/0`. Recognized events:
 
     * `{:focus}` / `{:blur}` - set or clear `:focused`
     * `{:key, :left}` / `{:key, :right}` - move `:cursor_pos`, clamped to
@@ -213,7 +213,7 @@ defmodule Drafter.Widget.MaskedInput do
       `{:noreply, state}`
 
   Every binding but focus and blur also requires `:focused`; without it, and for
-  any unrecognised event, the result is `{:noreply, state}`.
+  any unrecognized event, the result is `{:noreply, state}`.
 
       iex> state = Drafter.Widget.MaskedInput.mount(%{mask: "99/99", focused: true})
       iex> {:ok, typed} = Drafter.Widget.MaskedInput.handle_event({:char, ?5}, state)
@@ -397,7 +397,7 @@ defmodule Drafter.Widget.MaskedInput do
 
   The positional argument is ignored. `:on_change` and `:on_submit` go through
   `Drafter.Widget.Callback.wrap_1/1`, so an atom becomes a closure that dispatches
-  an app event. `:class` is normalised into `:classes` and `:__app_module__`
+  an app event. `:class` is normalized into `:classes` and `:__app_module__`
   becomes `:app_module`.
 
       iex> props = Drafter.Widget.MaskedInput.from_component_opts(nil, mask: "99/99")

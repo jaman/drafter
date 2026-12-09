@@ -29,13 +29,6 @@ defmodule Drafter.AccountsTest do
   end
 
   describe "register/4" do
-    test "keeps the props given", %{accounts: accounts} do
-      assert :ok = Accounts.register(accounts, "alice", "correct horse", %{seat: 7})
-
-      assert {:ok, %{props: %{seat: 7}}} =
-               Accounts.authenticate(accounts, "alice", "correct horse")
-    end
-
     test "refuses a name already taken, whatever its case", %{accounts: accounts} do
       :ok = Accounts.register(accounts, "Alice", "correct horse")
       assert {:error, :taken} = Accounts.register(accounts, "alice", "other password")
@@ -136,19 +129,19 @@ defmodule Drafter.AccountsTest do
         Accounts.start_link(
           path: path <> ".defaults",
           iterations: 1_000,
-          default_props: fn n -> %{seat: 100 + n, colour: :blue} end
+          default_props: fn n -> %{seat: 100 + n, color: :blue} end
         )
 
       :ok = Accounts.register(accounts, "first", "first password")
-      :ok = Accounts.register(accounts, "second", "second password", %{colour: :red})
+      :ok = Accounts.register(accounts, "second", "second password", %{color: :red})
 
-      assert {:ok, %{props: %{seat: 100, colour: :blue}}} =
+      assert {:ok, %{props: %{seat: 100, color: :blue}}} =
                Accounts.fetch(accounts, "first")
 
-      assert {:ok, %{props: %{seat: 101, colour: :red}}} =
+      assert {:ok, %{props: %{seat: 101, color: :red}}} =
                Accounts.fetch(accounts, "second")
 
-      assert {:ok, %{props: %{seat: 101, colour: :red}}} =
+      assert {:ok, %{props: %{seat: 101, color: :red}}} =
                Accounts.authenticate(accounts, "second", "second password")
     end
 

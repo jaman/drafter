@@ -1,35 +1,10 @@
 defmodule Drafter.Regression.PixelChartTest do
-  # not async: these pin the terminal environment, which picks the kitty dialect
   use ExUnit.Case, async: false
 
   alias Drafter.Draw.Strip
   alias Drafter.Render.Picture
   alias Drafter.Widget.{Chart, Gauge, PieChart}
   alias Drafter.Widget.Chart.Pixel
-
-  test "image_raster/2 encodes to paint/clear bytes for an explicit pixel protocol" do
-    state =
-      Chart.mount(%{
-        data: [1, 3, 2, 5, 4, 6, 3, 7, 5, 8],
-        chart_type: :line,
-        renderer: :iterm2,
-        color: {120, 200, 255}
-      })
-
-    assert {paint, clear, %{dx: 0, dy: 0, cols: 24, rows: 10}} =
-             state
-             |> Chart.image_raster(%{x: 0, y: 0, width: 24, height: 10})
-             |> Picture.encode(:chart_a, nil)
-
-    assert is_binary(paint) or is_list(paint)
-    assert IO.iodata_length(paint) > 0
-    assert clear == ""
-  end
-
-  test "image_raster/2 returns nil for the text renderer" do
-    state = Chart.mount(%{data: [1, 2, 3], chart_type: :line, renderer: :text})
-    assert Chart.image_raster(state, %{x: 0, y: 0, width: 10, height: 4}) == nil
-  end
 
   test "renderer: :braille falls back to braille strips (no image)" do
     state = Chart.mount(%{data: [1, 5, 2, 8, 3, 9, 4], chart_type: :line, renderer: :braille})

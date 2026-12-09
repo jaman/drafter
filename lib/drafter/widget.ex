@@ -1,6 +1,6 @@
 defmodule Drafter.Widget do
   @moduledoc ~S"""
-  Behaviour for a Drafter widget: a component that owns state, draws itself into a
+  Behavior for a Drafter widget: a component that owns state, draws itself into a
   rect, and handles events.
 
   A widget module does `use Drafter.Widget, opts` and implements at least `c:mount/1`
@@ -32,7 +32,7 @@ defmodule Drafter.Widget do
 
   `component_tag/0` and `from_component_opts/2` are what let the widget appear in a
   component tree as `{:counter, count: 3}`; they belong to
-  the widget registry, not to this behaviour. Without them a widget is still
+  the widget registry, not to this behavior. Without them a widget is still
   usable as `{MyWidgets.Counter, %{count: 3}}`.
 
   ## `use Drafter.Widget` options
@@ -122,7 +122,7 @@ defmodule Drafter.Widget do
   @typedoc """
   An action a widget hands back to the app or the screen stack.
 
-  `Drafter.EventResult.parse/2` recognises exactly these four shapes, records them
+  `Drafter.EventResult.parse/2` recognizes exactly these four shapes, records them
   and stops the event. `{:app_callback, name, data}` is the one the app itself
   handles, through `handle_event/3`.
   """
@@ -267,7 +267,7 @@ defmodule Drafter.Widget do
   Requires the event's kind in `:capture_handles`.
 
   Returns `{:continue, event, state}` to let it carry on to the target,
-  `{:prevent, event, state}` to suppress the target's default behaviour, or
+  `{:prevent, event, state}` to suppress the target's default behavior, or
   `{:stop, event, state, actions}` to end the dispatch here and emit `actions`.
   """
   @callback handle_event_capture(Event.Object.t(), state()) ::

@@ -28,8 +28,8 @@ defmodule Drafter.Widget.Markdown do
       Default `1`. A rect narrower than `2 * padding` renders nothing.
     * `:style` - `t:map/0` of base style attributes merged under the computed theme
       styles. Default `%{}`.
-    * `:color` - `{r, g, b}` or a theme colour token the text is drawn in, over the
-      theme's text colour, such as `:text_muted` for a dimmed paragraph. Headings
+    * `:color` - `{r, g, b}` or a theme color token the text is drawn in, over the
+      theme's text color, such as `:text_muted` for a dimmed paragraph. Headings
       keep theirs. Default `nil`, the theme's.
     * `:height` - `t:pos_integer/0` read only by `preferred_height/2`, never by
       `mount/1`. Default is the line count of the content, at least `3`.
@@ -240,13 +240,13 @@ defmodule Drafter.Widget.Markdown do
 
   defp line_style(state, base_part) do
     computed = Computed.for_part(:markdown, state, base_part)
-    state.style |> Map.merge(Computed.to_segment_style(computed)) |> coloured(state, base_part)
+    state.style |> Map.merge(Computed.to_segment_style(computed)) |> colored(state, base_part)
   end
 
-  defp coloured(style, %{color: color}, :text) when color != nil,
+  defp colored(style, %{color: color}, :text) when color != nil,
     do: Map.put(style, :fg, Drafter.Style.resolve_color(color, nil))
 
-  defp coloured(style, _state, _part), do: style
+  defp colored(style, _state, _part), do: style
 
   defp wrap_with_padding(segments, 0, _style), do: Strip.new(segments)
 

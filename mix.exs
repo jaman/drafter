@@ -37,7 +37,12 @@ defmodule Drafter.MixProject do
           "guides/design_notes.md": [title: "Design Notes"]
         ],
         groups_for_modules: [
-          "Remote Servers": [Drafter.Server],
+          "Remote Servers": [
+            Drafter.Server,
+            Drafter.Transport.SSH.Daemon,
+            Drafter.Transport.TCP,
+            Drafter.Transport.GenTCP
+          ],
           Core: [
             Drafter,
             Drafter.App,

@@ -33,7 +33,7 @@ defmodule Drafter.Widget.Footer do
       `keybindings/0`, passed by the renderer as `:__app_module__`. Default `nil`
 
   `update/2` re-reads every option, and passing `bindings: nil` explicitly restores
-  the "ask the active screen" behaviour. All of them are live-updatable through the
+  the "ask the active screen" behavior. All of them are live-updatable through the
   component tree.
 
   ## Widget value

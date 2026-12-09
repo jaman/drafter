@@ -23,7 +23,7 @@ defmodule Drafter.Widget.Label do
     * `:style` - `t:map/0` of style properties, e.g. `%{fg: {255, 100, 0},
       bold: true}`. Default `%{}`
     * `:align` - text alignment: `:left` (default), `:center`, `:right`
-    * `:variant` - semantic colour: `:default` (default), `:primary`, `:success`,
+    * `:variant` - semantic color: `:default` (default), `:primary`, `:success`,
       `:warning`, `:error`, `:muted`. Anything other than `:default` is also added
       as a theme class while rendering
     * `:class` - theme class atom or list of them, reaching `mount/1` as
@@ -216,7 +216,7 @@ defmodule Drafter.Widget.Label do
   @doc """
   Turns the `{:label, text, opts}` element into a props map for `mount/1`.
 
-  `text` is the positional argument. `:class` is normalised into `:classes` and
+  `text` is the positional argument. `:class` is normalized into `:classes` and
   `:__app_module__` becomes `:app_module`.
 
       iex> Drafter.Widget.Label.from_component_opts("Hi", align: :right)

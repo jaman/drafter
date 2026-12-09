@@ -45,7 +45,7 @@ defmodule Drafter.Widget.Digits.Image do
   end
 
   @doc """
-  Rasterises text at the largest whole scale that fits a cell box.
+  Rasterizes text at the largest whole scale that fits a cell box.
 
   Scale is never below one; a box too small for native size is handled by the
   encoder's `fit`, which scales the finished picture down.

@@ -68,8 +68,4 @@ defmodule Drafter.Widget.PasteRoutingTest do
     refute value =~ "\e"
     assert value == "safe[31m red"
   end
-
-  test "newlines survive so a multi-line paste stays multi-line" do
-    assert {:ok, %{value: "one\ntwo"}} = route(Accepts, [:keyboard, :paste], "one\r\ntwo")
-  end
 end

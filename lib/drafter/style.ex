@@ -4,7 +4,7 @@ defmodule Drafter.Style do
 
   Provides RGB color manipulation (lighten, darken, blend, interpolate),
   type definitions shared across the rendering pipeline, ANSI escape
-  sequence helpers, and normalisation of the `:class` option every widget takes.
+  sequence helpers, and normalization of the `:class` option every widget takes.
   """
 
   alias Drafter.Style.CSSParser
@@ -88,10 +88,10 @@ defmodule Drafter.Style do
   ]
 
   @doc """
-  Builds a style map from `props`, dropping every key that is not a recognised
+  Builds a style map from `props`, dropping every key that is not a recognized
   style property.
 
-  Defaults to `%{}` when called with no argument. The recognised keys are exactly
+  Defaults to `%{}` when called with no argument. The recognized keys are exactly
   the optional keys of `t:t/0`.
 
   ## Examples
@@ -156,7 +156,7 @@ defmodule Drafter.Style do
   Merges `override` onto `base`, with `override` winning on conflicts.
 
   A `nil` override returns `base` unchanged. Neither side is filtered against the
-  recognised property list.
+  recognized property list.
 
   ## Examples
 
@@ -216,7 +216,7 @@ defmodule Drafter.Style do
   end
 
   @doc """
-  Sets `property` to `value`, silently ignoring properties that are not recognised.
+  Sets `property` to `value`, silently ignoring properties that are not recognized.
 
   ## Examples
 
@@ -243,7 +243,7 @@ defmodule Drafter.Style do
   `:reverse` through unchanged. Keys whose resolved value is `nil` are omitted
   entirely, so the result contains only the attributes that were actually set.
 
-  `theme` defaults to `nil`, in which case atom colour names resolve against
+  `theme` defaults to `nil`, in which case atom color names resolve against
   `Drafter.ThemeManager.get_current_theme/0`.
 
   ## Examples
@@ -271,7 +271,7 @@ defmodule Drafter.Style do
   end
 
   @doc """
-  Resolve any colour form to an `{r, g, b}` triple, or `nil`.
+  Resolve any color form to an `{r, g, b}` triple, or `nil`.
 
   Accepts an `{r, g, b}` triple (returned as is), `{:rgba, {r, g, b}, alpha}`, a CSS
   `"#rrggbb"`, `"rgb(...)"` or `"rgba(...)"` string, a theme slot name as an atom, or
@@ -433,7 +433,7 @@ defmodule Drafter.Style do
       iex> Drafter.Style.darken({100, 50, 10}, 20)
       {80, 30, 0}
 
-      iex> Drafter.Style.darken("not a colour", 20)
+      iex> Drafter.Style.darken("not a color", 20)
       {30, 30, 30}
 
   """
@@ -461,7 +461,7 @@ defmodule Drafter.Style do
       iex> Drafter.Style.lighten({100, 50, 250}, 20)
       {120, 70, 255}
 
-      iex> Drafter.Style.lighten("not a colour", 20)
+      iex> Drafter.Style.lighten("not a color", 20)
       {100, 100, 100}
 
   """
@@ -505,9 +505,9 @@ defmodule Drafter.Style do
   end
 
   @doc """
-  Blend two colours channel by channel.
+  Blend two colors channel by channel.
 
-  `ratio` is the weight given to the *second* colour and defaults to `0.5`. It must
+  `ratio` is the weight given to the *second* color and defaults to `0.5`. It must
   be a float; an integer raises `FunctionClauseError`.
 
   ## Examples
@@ -530,7 +530,7 @@ defmodule Drafter.Style do
   end
 
   @doc """
-  Flatten a colour against the current theme's background at `alpha` opacity.
+  Flatten a color against the current theme's background at `alpha` opacity.
 
   `alpha` must be a float in `0.0..1.0`. Resolves `:background` through the running
   theme manager, falling back to black when it has none.

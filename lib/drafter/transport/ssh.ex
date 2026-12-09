@@ -58,6 +58,8 @@ defmodule Drafter.Transport.SSH do
       host key question and password included. Default: `nil`, `:ssh`'s two minutes.
     * `:ssh_opts` - further `:ssh.daemon/2` options, such as `subsystems:`, added
       after the ones above. Default: `[]`.
+    * `:daemon` - the module implementing `Drafter.Transport.SSH.Daemon` that runs
+      each daemon; `stop/2` and `stop_listening/1` call the same one. Default: `:ssh`.
 
   """
   @type bind :: :inet.ip_address() | :any
@@ -108,14 +110,16 @@ defmodule Drafter.Transport.SSH do
         login_timeout_opts(Keyword.get(opts, :login_timeout)) ++
         Keyword.get(opts, :ssh_opts, [])
 
+    module = Keyword.get(opts, :daemon, :ssh)
+
     started =
       case ip do
-        binds when is_list(binds) -> daemons(binds, port, daemon_opts)
-        bind -> :ssh.daemon(port, bind_opts(bind) ++ daemon_opts)
+        binds when is_list(binds) -> daemons(module, binds, port, daemon_opts)
+        bind -> module.daemon(port, bind_opts(bind) ++ daemon_opts)
       end
 
     with {:ok, daemons} <- started do
-      Sessions.listen(daemons, listener)
+      Sessions.listen(daemons, listener, module)
       {:ok, daemons}
     end
   end
@@ -133,22 +137,32 @@ defmodule Drafter.Transport.SSH do
   def stop(daemons, notice \\ @closed_notice)
   def stop(daemons, notice) when is_list(daemons), do: Enum.each(daemons, &stop(&1, notice))
 
-  def stop(daemon, notice) do
-    stop_listening(daemon)
-    Sessions.close(daemon, notice)
-    unless_ended(fn -> :ssh.stop_daemon(daemon) end)
-  end
+  def stop(daemon, notice), do: halt(module_of(daemon), daemon, notice)
 
   @doc "Close the port of what `start_link/2` returned, leaving its sessions connected."
   @spec stop_listening(pid() | [pid()]) :: :ok
   def stop_listening(daemons) when is_list(daemons), do: Enum.each(daemons, &stop_listening/1)
+  def stop_listening(daemon), do: close_port(module_of(daemon), daemon)
 
-  def stop_listening(daemon) do
-    if listening?(daemon), do: unless_ended(fn -> :ssh.stop_listener(daemon) end)
+  defp halt(module, daemon, notice) do
+    close_port(module, daemon)
+    Sessions.close(daemon, notice)
+    unless_ended(fn -> module.stop_daemon(daemon) end)
+  end
+
+  defp close_port(module, daemon) do
+    if listening?(module, daemon), do: unless_ended(fn -> module.stop_listener(daemon) end)
     :ok
   end
 
-  defp listening?(daemon), do: match?([port: _], :ssh.daemon_info(daemon, [:port]))
+  defp listening?(module, daemon), do: match?([port: _], module.daemon_info(daemon, [:port]))
+
+  defp module_of(daemon) do
+    case Sessions.daemon_module(daemon) do
+      {:ok, module} -> module
+      :error -> :ssh
+    end
+  end
 
   defp unless_ended(stop) do
     stop.()
@@ -160,14 +174,14 @@ defmodule Drafter.Transport.SSH do
     :exit, {:normal, _call} -> :ok
   end
 
-  defp daemons(binds, port, daemon_opts) do
+  defp daemons(module, binds, port, daemon_opts) do
     Enum.reduce_while(binds, {:ok, []}, fn bind, {:ok, started} ->
-      case :ssh.daemon(port, bind_opts(bind) ++ daemon_opts) do
+      case module.daemon(port, bind_opts(bind) ++ daemon_opts) do
         {:ok, pid} ->
           {:cont, {:ok, started ++ [pid]}}
 
         {:error, reason} ->
-          stop(started)
+          Enum.each(started, &halt(module, &1, @closed_notice))
           {:halt, {:error, {bind, reason}}}
       end
     end)

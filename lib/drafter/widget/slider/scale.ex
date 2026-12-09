@@ -8,7 +8,7 @@ defmodule Drafter.Widget.Slider.Scale do
   rounded to the decimals the step implies so that repeated stepping does not
   accumulate float error.
 
-  A `nil` step means "continuous", which is still quantised: `step_size/3` supplies
+  A `nil` step means "continuous", which is still quantized: `step_size/3` supplies
   a hundredth of the range as the working step, whole numbers for an integer range.
   """
 

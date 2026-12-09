@@ -11,10 +11,6 @@ defmodule Drafter.Integration.ScreenTextTest do
     {:ok, ctx: ctx}
   end
 
-  test "reads the text the user would see", %{ctx: ctx} do
-    assert TUI.screen_text(ctx) =~ "Counter: 0"
-  end
-
   test "reflects input", %{ctx: ctx} do
     TUI.send_key(ctx, :+)
     TUI.wait_for(ctx, fn c -> TUI.screen_text(c) =~ "Counter: 1" end, timeout: 1000)

@@ -1,6 +1,6 @@
 defmodule Drafter.Widget.Digits.Font do
   @moduledoc """
-  The font catalogue for `Drafter.Widget.Digits`.
+  The font catalog for `Drafter.Widget.Digits`.
 
   Built-in fonts are monospaced and share one repertoire: digits, upper and
   lower case, and common punctuation. Lower case falls back to the upper-case
@@ -17,7 +17,7 @@ defmodule Drafter.Widget.Digits.Font do
   | `:pixel` | 4×4 | Quadrant blocks — 2×2 pixels a cell. |
   | `:braille` | 4×4 | Braille — 2×4 pixels a cell. |
 
-  `:tall`, `:pixel` and `:braille` are rasterised at compile time from the 8×16
+  `:tall`, `:pixel` and `:braille` are rasterized at compile time from the 8×16
   bitmaps in `Drafter.Widget.Digits.Bitmap` by `Drafter.Widget.Digits.Raster`.
   See the [large text guide](large_text.md) for how to choose between them.
 

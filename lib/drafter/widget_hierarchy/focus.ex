@@ -387,7 +387,7 @@ defmodule Drafter.WidgetHierarchy.Focus do
 
   Candidates are compared by their top-left corners: first by distance along the
   axis of travel, then by distance across it. Anything level with the focused point
-  on that axis is excluded, so a purely horizontal neighbour is never an `:up` or
+  on that axis is excluded, so a purely horizontal neighbor is never an `:up` or
   `:down` target.
   """
   @spec find_arrow_target([candidate()], %{x: integer(), y: integer()}, arrow()) ::

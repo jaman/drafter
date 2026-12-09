@@ -4,8 +4,8 @@ defmodule Drafter.Widget.Sparkline do
 
   Each data point maps to one of the nine bar heights `▁▂▃▄▅▆▇█` (or a blank
   for the minimum). When `:min_color` and `:max_color` differ, individual bars
-  are coloured by linear interpolation between those two colours based on their
-  normalised value. An optional summary appends `min:X max:Y avg:Z` text to the
+  are colored by linear interpolation between those two colors based on their
+  normalized value. An optional summary appends `min:X max:Y avg:Z` text to the
   right of the bars.
 
   When `orientation: :horizontal` is set, each data point becomes one row and
@@ -33,14 +33,14 @@ defmodule Drafter.Widget.Sparkline do
     * `:max_value` - `t:number/0` explicit maximum for scaling. Default:
       `Enum.max(data)`, or `0` when the data is empty. A `nil` value falls back to
       the same default.
-    * `:min_color` - `{r, g, b}` colour for the lowest bars. Default `nil`, which
-      uses the sparkline's computed theme colour, itself falling back to
+    * `:min_color` - `{r, g, b}` color for the lowest bars. Default `nil`, which
+      uses the sparkline's computed theme color, itself falling back to
       `{100, 200, 100}`.
-    * `:max_color` - `{r, g, b}` colour for the highest bars. Default `nil`, with
-      the same fallback as `:min_color`. Equal min and max colours make every bar
-      that colour.
+    * `:max_color` - `{r, g, b}` color for the highest bars. Default `nil`, with
+      the same fallback as `:min_color`. Equal min and max colors make every bar
+      that color.
     * `:color` - `{r, g, b}`. Default `nil`. Held on the state and never read by
-      `render/2`, which takes its base colour from the theme.
+      `render/2`, which takes its base color from the theme.
     * `:summary` - `t:boolean/0`, append `min:X max:Y avg:Z` at the right edge.
       Default `false`. Reserves 20 columns of the rect for the text. Only drawn for
       a vertical sparkline, though `apply_data_buffer/3` reserves the same 20
@@ -49,7 +49,7 @@ defmodule Drafter.Widget.Sparkline do
       other than `:horizontal` renders vertically.
     * `:style` - `t:map/0` of style overrides passed to the theme computation.
       Default `%{}`.
-    * `:class` - theme class atom or list of them, normalised by
+    * `:class` - theme class atom or list of them, normalized by
       `Drafter.Style.normalize_classes/1` and reaching `mount/1` as `:classes`.
       Default `[]`.
     * `:height` - `t:pos_integer/0` read only by `preferred_height/2`, never by
@@ -291,7 +291,7 @@ defmodule Drafter.Widget.Sparkline do
   Builds the props map for a `{:sparkline, data, opts}` element.
 
   `data` becomes `:data` when it is a non-empty list that is not a keyword list;
-  otherwise `opts[:data]` is used, defaulting to `[]`. `:class` is normalised into
+  otherwise `opts[:data]` is used, defaulting to `[]`. `:class` is normalized into
   `:classes` and `:__app_module__` becomes `:app_module`.
 
       iex> props = Drafter.Widget.Sparkline.from_component_opts([1, 3, 2], summary: true)
@@ -423,7 +423,7 @@ defmodule Drafter.Widget.Sparkline do
   @doc """
   Turns `data` into `{bar_characters, normalized_values}`.
 
-  Takes at most `width` values, normalises each into `0.0..1.0` against `min_val`
+  Takes at most `width` values, normalizes each into `0.0..1.0` against `min_val`
   and `max_val`, and picks the matching character from the current skin's vertical
   sparkline levels. Empty data returns `width` spaces and `width` values of `0.5`.
   The two elements of the result always have the same length, which is
@@ -458,10 +458,10 @@ defmodule Drafter.Widget.Sparkline do
   end
 
   @doc """
-  Blends two `{r, g, b}` colours, rounding each channel.
+  Blends two `{r, g, b}` colors, rounding each channel.
 
   `factor` must be a float — an integer raises `FunctionClauseError`. `0.0` returns
-  the first colour and `1.0` the second; values outside `0.0..1.0` extrapolate.
+  the first color and `1.0` the second; values outside `0.0..1.0` extrapolate.
 
       iex> Drafter.Widget.Sparkline.interpolate_color({0, 0, 0}, {200, 100, 50}, 0.5)
       {100, 50, 25}

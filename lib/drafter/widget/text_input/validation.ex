@@ -1,6 +1,8 @@
 defmodule Drafter.Widget.TextInput.Validation do
   @moduledoc false
 
+  alias Drafter.Widget.TextInput.Selection
+
   @spec validate_if_touched(map()) :: map()
   def validate_if_touched(state) do
     if state.touched and state.validators do
@@ -68,16 +70,25 @@ defmodule Drafter.Widget.TextInput.Validation do
     end
   end
 
+  @spec insertable?(map(), String.t()) :: boolean()
+  def insertable?(state, text) do
+    fits_max_length?(state, text) and
+      text |> String.graphemes() |> Enum.all?(&char_allowed?(state, &1))
+  end
+
   @spec printable_char?(String.t()) :: boolean()
   def printable_char?(char) do
     String.length(char) == 1 and String.printable?(char) and char not in ["\t", "\n", "\r"]
   end
 
-  @spec can_insert_char?(map()) :: boolean()
-  def can_insert_char?(state) do
-    case state.max_length do
-      nil -> true
-      max_len -> String.length(state.text) < max_len
-    end
+  defp fits_max_length?(%{max_length: nil}, _text), do: true
+
+  defp fits_max_length?(state, text) do
+    String.length(state.text) - selected_length(state) + String.length(text) <= state.max_length
   end
+
+  defp selected_length(state), do: range_length(Selection.get_selection_range(state))
+
+  defp range_length(nil), do: 0
+  defp range_length({sel_start, sel_end}), do: sel_end - sel_start
 end

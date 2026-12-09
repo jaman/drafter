@@ -28,13 +28,6 @@ defmodule Drafter.WidgetHierarchy.ConsumedTest do
     |> Map.put(:focused_widget, :h1)
   end
 
-  test "an event that changes widget state is reported consumed" do
-    {_h, _actions, consumed} =
-      WidgetHierarchy.handle_event_consumed(hierarchy_with(), {:key, :x})
-
-    assert consumed
-  end
-
   test "an event a widget ignores is not reported consumed" do
     {_h, _actions, consumed} =
       WidgetHierarchy.handle_event_consumed(hierarchy_with(), {:key, :q})

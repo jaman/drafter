@@ -201,7 +201,7 @@ defmodule Drafter.Widget.Switch do
   Handles the switch's own events, replacing the dispatch `use Drafter.Widget`
   would otherwise generate.
 
-  Recognised events:
+  Recognized events:
 
     * `:activate`, `{:key, :enter}`, `{:key, :" "}` - toggle
     * `{:key, :right}` - turn on; `{:key, :left}` - turn off
@@ -213,7 +213,7 @@ defmodule Drafter.Widget.Switch do
   Starting an animation returns `{:ok, state}` and schedules the next `:tick` on
   the calling process. A toggle that has nothing to do — turning on a switch that
   is already on, or any event during an animation other than `:tick` — returns
-  `{:noreply, state}`, and so does every unrecognised event.
+  `{:noreply, state}`, and so does every unrecognized event.
 
       iex> state = Drafter.Widget.Switch.mount(%{})
       iex> {:ok, toggled} = Drafter.Widget.Switch.handle_event({:key, :enter}, state)

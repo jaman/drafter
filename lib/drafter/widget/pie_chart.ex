@@ -19,7 +19,7 @@ defmodule Drafter.Widget.PieChart do
   ## Options
 
     * `:data` - `[{label, value} | {label, value, rgb}]`. Default `[]`. A slice
-      without an explicit colour takes the palette entry at its index, cycling.
+      without an explicit color takes the palette entry at its index, cycling.
       A total of zero gives every slice a percentage of `0.0`.
     * `:show_legend` - `t:boolean/0`, draw labels down the right-hand side. Default
       `true`. The legend takes `min(longest_entry + 4, 30)` columns and the pie
@@ -37,7 +37,7 @@ defmodule Drafter.Widget.PieChart do
       back to cells when the terminal lacks it.
     * `:style` - `t:map/0` of style overrides passed to the theme computation.
       Default `%{}`.
-    * `:class` - theme class atom or list of them, normalised by
+    * `:class` - theme class atom or list of them, normalized by
       `Drafter.Style.normalize_classes/1` and reaching `mount/1` as `:classes`.
       Default `[]`.
     * `:height` - `t:pos_integer/0` read only by `preferred_height/2`, never by
@@ -305,7 +305,7 @@ defmodule Drafter.Widget.PieChart do
   Builds the props map for a `{:pie_chart, data, opts}` element.
 
   `data` becomes `:data` when it is a non-empty list that is not a keyword list;
-  otherwise `opts[:data]` is used, defaulting to `[]`. `:class` is normalised into
+  otherwise `opts[:data]` is used, defaulting to `[]`. `:class` is normalized into
   `:classes` and `:__app_module__` becomes `:app_module`.
 
       iex> props = Drafter.Widget.PieChart.from_component_opts([{"A", 1}], show_legend: false)

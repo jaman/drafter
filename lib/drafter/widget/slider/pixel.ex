@@ -1,6 +1,6 @@
 defmodule Drafter.Widget.Slider.Pixel do
   @moduledoc """
-  Draws `Drafter.Widget.Slider` through the `french_curve` rasteriser.
+  Draws `Drafter.Widget.Slider` through the `french_curve` rasterizer.
 
   One drawing path with two outputs: a transmitted picture for terminals speaking the
   kitty, iTerm2 or sixel protocol, and braille `Drafter.Draw.Strip`s for any other
@@ -26,7 +26,7 @@ defmodule Drafter.Widget.Slider.Pixel do
   @type rgba :: {0..255, 0..255, 0..255, 0..255}
 
   @typedoc """
-  What to draw: where the thumb sits, which way the slider runs, and the colours of
+  What to draw: where the thumb sits, which way the slider runs, and the colors of
   the track, the fill behind the thumb and the thumb itself.
   """
   @type spec :: %{

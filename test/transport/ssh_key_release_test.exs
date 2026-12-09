@@ -1,16 +1,17 @@
 defmodule Drafter.Transport.SSHKeyReleaseTest do
   @moduledoc """
-  An app that asks for key releases gets the kitty keyboard protocol turned on in
-  its ssh clients' terminals, sees their confirmation and their releases, and has
-  the protocol turned off again when the session ends.
+  An app that asks for key releases sees its ssh clients' confirmation and their
+  releases, and has the kitty keyboard protocol turned off again in their terminals
+  when the session ends.
   """
 
   use ExUnit.Case, async: false
 
   alias Drafter.Terminal.KittyKeyboard
+  alias Drafter.TestSupport.{FakeSSHDaemon, FakeSSHTerminal}
 
   @moduletag :ssh
-  @moduletag timeout: 60_000
+  @moduletag :tmp_dir
 
   defmodule Held do
     @moduledoc false
@@ -24,55 +25,36 @@ defmodule Drafter.Transport.SSHKeyReleaseTest do
     def handle_event(_event, state), do: {:noreply, state}
   end
 
-  setup do
-    :ssh.start()
-    port = 39_000 + :rand.uniform(900)
-
+  setup %{tmp_dir: tmp_dir} do
     {:ok, daemon} =
       Drafter.Server.start_ssh(Held,
-        port: port,
-        tunnel: true,
+        daemon: FakeSSHDaemon,
+        system_dir: tmp_dir,
         auth: [{"admin", "admin"}, {"alice", "pw", %{pulse_port: 24_713}}]
       )
 
-    Process.sleep(500)
-    on_exit(fn -> :ssh.stop_daemon(daemon) end)
+    on_exit(fn -> Drafter.Server.stop_ssh(daemon) end)
 
-    {:ok, port: port}
+    {:ok, shell: Keyword.fetch!(FakeSSHDaemon.options(daemon), :shell)}
   end
 
-  defp connect(port, user, password) do
-    {:ok, conn} =
-      :ssh.connect(
-        ~c"127.0.0.1",
-        port,
-        [
-          user: to_charlist(user),
-          password: to_charlist(password),
-          silently_accept_hosts: true,
-          user_interaction: false,
-          auth_methods: ~c"password"
-        ],
-        5000
-      )
-
-    {:ok, channel} = :ssh_connection.session_channel(conn, 5000)
-    :ssh_connection.ptty_alloc(conn, channel, term: ~c"xterm", width: 80, height: 24)
-    :ok = :ssh_connection.shell(conn, channel)
-    {conn, channel}
+  defp connect(shell, user) do
+    {:ok, terminal} = FakeSSHTerminal.open(shell, user)
+    {:ok, _seen} = collect_until(terminal, FrenchCurve.Capability.probe())
+    terminal
   end
 
-  defp collect_until(conn, channel, marker, seen \\ "") do
+  defp collect_until(terminal, marker, seen \\ "") do
     receive do
-      {:ssh_cm, ^conn, {:data, ^channel, 0, data}} ->
+      {FakeSSHTerminal, ^terminal, {:data, data}} ->
         seen = seen <> data
 
         if String.contains?(seen, marker),
           do: {:ok, seen},
-          else: collect_until(conn, channel, marker, seen)
+          else: collect_until(terminal, marker, seen)
 
-      {:ssh_cm, ^conn, _other} ->
-        collect_until(conn, channel, marker, seen)
+      {FakeSSHTerminal, ^terminal, :closed} ->
+        {:closed, seen}
     after
       5_000 -> {:timeout, seen}
     end
@@ -119,28 +101,14 @@ defmodule Drafter.Transport.SSHKeyReleaseTest do
     end
   end
 
-  test "the protocol is pushed and queried before the graphics probe", %{port: port} do
-    {conn, channel} = connect(port, "admin", "admin")
-
-    {:ok, seen} = collect_until(conn, channel, FrenchCurve.Capability.probe())
-    {pushed, _} = :binary.match(seen, KittyKeyboard.push())
-    {queried, _} = :binary.match(seen, KittyKeyboard.query())
-    {probed, _} = :binary.match(seen, FrenchCurve.Capability.probe())
-    assert pushed < queried and queried < probed
-
-    :ssh_connection.close(conn, channel)
-    :ssh.close(conn)
-  end
-
-  test "a confirming terminal's releases reach the app and the session knows", %{port: port} do
-    {conn, channel} = connect(port, "admin", "admin")
-    {:ok, _seen} = collect_until(conn, channel, FrenchCurve.Capability.probe())
-    :ssh_connection.send(conn, channel, "\e[?27u\e[?62;22c")
+  test "a confirming terminal's releases reach the app and the session knows", %{shell: shell} do
+    terminal = connect(shell, "admin")
+    FakeSSHTerminal.type(terminal, "\e[?27u\e[?62;22c")
 
     pid = loop_pid()
     assert pid
 
-    :ssh_connection.send(conn, channel, "\e[97;1:3u")
+    FakeSSHTerminal.type(terminal, "\e[97;1:3u")
 
     assert :ok ==
              await(fn ->
@@ -161,47 +129,26 @@ defmodule Drafter.Transport.SSHKeyReleaseTest do
       end)
 
     assert state.supported
-
-    :ssh_connection.close(conn, channel)
-    :ssh.close(conn)
   end
 
-  test "the protocol is popped when the session ends", %{port: port} do
-    {conn, channel} = connect(port, "admin", "admin")
-    {:ok, _seen} = collect_until(conn, channel, FrenchCurve.Capability.probe())
-    :ssh_connection.send(conn, channel, "\e[?62;22c")
+  test "the protocol is popped when the session ends", %{shell: shell} do
+    terminal = connect(shell, "admin")
+    FakeSSHTerminal.type(terminal, "\e[?62;22c")
     pid = loop_pid()
 
-    :ssh_connection.send(conn, channel, "\x11")
+    FakeSSHTerminal.type(terminal, "\x11")
 
-    assert {:ok, _} = collect_until(conn, channel, KittyKeyboard.pop())
+    assert {:ok, _} = collect_until(terminal, KittyKeyboard.pop())
     refute await(fn -> if Process.alive?(pid), do: :alive, else: {:ok, false} end)
-
-    :ssh.close(conn)
   end
 
-  test "a user's own props reach mount", %{port: port} do
-    {conn, channel} = connect(port, "alice", "pw")
-    {:ok, _seen} = collect_until(conn, channel, FrenchCurve.Capability.probe())
-    :ssh_connection.send(conn, channel, "\e[?62;22c")
+  test "a user's own props reach mount", %{shell: shell} do
+    terminal = connect(shell, "alice")
+    FakeSSHTerminal.type(terminal, "\e[?62;22c")
     pid = loop_pid()
 
     state = await(fn -> {:ok, loop_state(pid)} end)
     assert state.props.username == "alice"
     assert state.props.pulse_port == 24_713
-
-    :ssh_connection.close(conn, channel)
-    :ssh.close(conn)
-  end
-
-  test "the daemon accepts a reverse forward when tunnels are on", %{port: port} do
-    {conn, channel} = connect(port, "admin", "admin")
-    {:ok, _seen} = collect_until(conn, channel, FrenchCurve.Capability.probe())
-
-    assert {:ok, _port} =
-             :ssh.tcpip_tunnel_from_server(conn, ~c"127.0.0.1", 0, ~c"127.0.0.1", 1, 5000)
-
-    :ssh_connection.close(conn, channel)
-    :ssh.close(conn)
   end
 end

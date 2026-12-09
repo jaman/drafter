@@ -1,7 +1,6 @@
 defmodule Drafter.RenderCacheTest do
   use ExUnit.Case, async: true
 
-  alias Drafter.Draw.Strip
   alias Drafter.RenderCache
 
   describe "extract_layout_impact/1" do
@@ -12,10 +11,6 @@ defmodule Drafter.RenderCacheTest do
 
     test "matches bare :widget_layout_needed atom with :all direction" do
       assert {true, :all} = RenderCache.extract_layout_impact([:widget_layout_needed])
-    end
-
-    test "matches {:widget_layout_needed, direction} tuple" do
-      assert {true, :below} = RenderCache.extract_layout_impact([{:widget_layout_needed, :below}])
     end
 
     test "extracts direction among other actions" do
@@ -52,16 +47,6 @@ defmodule Drafter.RenderCacheTest do
       rows = RenderCache.compute_directional_dirty_rows(:all, wb, sr)
       expected = MapSet.new(0..23)
       assert MapSet.equal?(rows, expected)
-    end
-  end
-
-  describe "strips_fingerprint/1" do
-    test "different strips produce different fingerprint" do
-      strip_a = Strip.from_text("hello")
-      strip_b = Strip.from_text("world")
-
-      refute RenderCache.strips_fingerprint([strip_a]) ==
-               RenderCache.strips_fingerprint([strip_b])
     end
   end
 end

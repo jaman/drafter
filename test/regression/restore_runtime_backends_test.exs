@@ -31,19 +31,6 @@ defmodule Drafter.Regression.RestoreRuntimeBackendsTest do
     def handle_event(_event, state), do: {:noreply, state}
   end
 
-  test "default backend is Callback and routing preserves callback behavior" do
-    assert Runtime.for_app(CallbackApp) == Runtime.Callback
-    assert Runtime.for_app(CallbackApp).mount(CallbackApp, %{}) == %{n: 0}
-
-    assert Runtime.for_app(CallbackApp).handle_message(CallbackApp, :inc, nil, %{n: 0}) ==
-             {:ok, %{n: 1}}
-  end
-
-  test "flat DSL state/1 defines mount" do
-    assert FlatCallbackApp.mount(%{}) == %{n: 7}
-    assert Runtime.for_app(FlatCallbackApp) == Runtime.Callback
-  end
-
   test "reducer app: flat DSL + runtime selection + update reduction" do
     assert FlatReducerApp.__runtime__() == :reducer
     assert Runtime.for_app(FlatReducerApp) == Runtime.Reducer

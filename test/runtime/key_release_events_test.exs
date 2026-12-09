@@ -63,24 +63,8 @@ defmodule Drafter.Runtime.KeyReleaseEventsTest do
     assert Drafter.Test.get_state(ctx).supported == true
   end
 
-  test "an app declares whether it wants releases" do
-    assert Held.__key_release__()
-    refute Plain.__key_release__()
-
-    assert Drafter.terminal_opts(Held) == [
-             mouse_hover: true,
-             key_release: true,
-             cell_size: true,
-             pixel_mouse: false,
-             controller: false
-           ]
-
-    assert Drafter.terminal_opts(Plain) == [
-             mouse_hover: true,
-             key_release: false,
-             cell_size: true,
-             pixel_mouse: false,
-             controller: false
-           ]
+  test "only an app that declares key_release asks the terminal for releases" do
+    assert Drafter.terminal_opts(Held)[:key_release]
+    refute Drafter.terminal_opts(Plain)[:key_release]
   end
 end

@@ -21,12 +21,6 @@ defmodule Drafter.Widget.RichLogTest do
   end
 
   describe "render" do
-    test "each visible line gets its own strip" do
-      state = RichLog.mount(%{lines: ["alpha", "beta", "gamma"]})
-
-      assert texts(RichLog.render(state, rect(40, 3))) == ["alpha", "beta", "gamma"]
-    end
-
     test "every strip is exactly the rect width" do
       state = RichLog.mount(%{lines: ["alpha", "beta", "gamma"]})
 

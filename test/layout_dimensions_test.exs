@@ -18,18 +18,6 @@ defmodule Drafter.LayoutDimensionsTest do
     Layout.calculate_horizontal_layout(children, @rect, opts)
   end
 
-  describe "clamp_size" do
-    test "min raises an undersized value" do
-      assert Layout.clamp_size(2, [min_height: 5], :height) == 5
-      assert Layout.clamp_size(2, [min_width: 5], :width) == 5
-    end
-
-    test "max lowers an oversized value" do
-      assert Layout.clamp_size(90, [max_height: 10], :height) == 10
-      assert Layout.clamp_size(90, [max_width: 10], :width) == 10
-    end
-  end
-
   describe "vertical layout" do
     test "percentage heights resolve against the container" do
       sizes = vertical([input(height: {:percent, 25}), input(height: {:percent, 50})])

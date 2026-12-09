@@ -32,7 +32,6 @@ defmodule Drafter.PtyKillTest do
     {:ok, pty} = Pty.spawn("/bin/sh", args: ["-c", @stubborn])
     {:ok, os_pid} = Pty.os_pid(pty)
 
-    # let the shell install the trap before anything is sent
     Process.sleep(150)
     assert group_alive?(os_pid)
 

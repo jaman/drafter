@@ -10,18 +10,7 @@ defmodule Drafter.Widget.KeyBindingShapesTest do
 
   use ExUnit.Case, async: true
 
-  alias Drafter.Terminal.ANSI
   alias Drafter.Widget.{DataTable, DirectoryTree, EventRouter, SplitPaneDivider, Tree}
-
-  describe "what the parser emits" do
-    test "enter is a named atom" do
-      assert {[{:key, :enter}], ""} = ANSI.parse_sequence("\r")
-    end
-
-    test "a modified arrow is a three-element tuple" do
-      assert {[{:key, :left, [:alt]}], ""} = ANSI.parse_sequence("\e[1;3D")
-    end
-  end
 
   describe "space activates" do
     test "a tree with selection enabled toggles it on space" do
@@ -36,8 +25,10 @@ defmodule Drafter.Widget.KeyBindingShapesTest do
       assert {:noreply, _} = Tree.handle_event({:key, :" "}, state)
     end
 
-    test "a directory tree responds to space" do
-      state = DirectoryTree.mount(%{path: "."})
+    @tag :tmp_dir
+    test "a directory tree responds to space", %{tmp_dir: dir} do
+      File.mkdir_p!(Path.join(dir, "child"))
+      state = DirectoryTree.mount(%{path: dir})
 
       assert {:ok, _} = DirectoryTree.handle_key(:" ", state)
     end

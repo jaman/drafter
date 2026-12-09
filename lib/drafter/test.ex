@@ -187,7 +187,7 @@ defmodule Drafter.Test do
   Clicks a widget by id and returns once the app has handled it.
 
   `widget_id` is an atom — the `:id` given to an element, or the id `query_one/2`
-  returned. Clicks, as `send_click/3` does, at the centre of the widget's current
+  returned. Clicks, as `send_click/3` does, at the center of the widget's current
   rect, so the click lands on whatever is drawn on top there. Returns `:ok`; an id
   that is not in the hierarchy is ignored and nothing is clicked.
 
@@ -421,7 +421,7 @@ defmodule Drafter.Test do
       assert on when checking that a key or click reached a widget rather than
       falling through to the app.
     * `:widget_overflow` - id to `:ellipsis` for the widgets whose text is
-      ellipsised when it does not fit. `:clip` is the default and is not stored,
+      ellipsized when it does not fit. `:clip` is the default and is not stored,
       so the map holds only the exceptions. Defaults to `%{}`.
 
       hierarchy = get_widget_hierarchy(ctx)
@@ -455,7 +455,7 @@ defmodule Drafter.Test do
   `:min_count` is the reliable form. The driver sends `{:render, count}` to the
   `:test_pid` on every frame it writes and nothing ever drains that mailbox:
   `send_key/3`, `send_char/2`, `send_click/2`, `send_click/3` and `send_mouse/2`
-  synchronise with the app but leave their render messages queued. A bare
+  synchronize with the app but leave their render messages queued. A bare
   `await_render(ctx)` after any of them therefore takes one of those stale
   messages and returns `:ok` without a new frame having been drawn — a test that
   passes whether or not the thing it waits for happened. Read the count first and

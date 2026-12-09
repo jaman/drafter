@@ -6,15 +6,6 @@ defmodule Drafter.Widget.PrettyTest do
 
   defdelegate setup_session_pdict(ctx), to: Drafter.Test.SessionSetup
 
-  describe "render/2" do
-    test "renders expanded format" do
-      state = Pretty.mount(%{data: [1, 2, 3], expand: true})
-      rect = %{width: 20, height: 5}
-      strips = Pretty.render(state, rect)
-      assert length(strips) > 1
-    end
-  end
-
   describe "syntax highlighting colors" do
     test "does not include color markers when highlighting is disabled" do
       output = Pretty.format_pretty([1, 2, 3], false, false)

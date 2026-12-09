@@ -24,7 +24,7 @@ defmodule Drafter.Widget.TabbedContent do
 
   ## Options
 
-    * `:tabs` - list of tab descriptors. Default `[]`. Each is normalised into
+    * `:tabs` - list of tab descriptors. Default `[]`. Each is normalized into
       `%{id: id, label: label, content: list}`:
         * `"label"` — a string used as both id and label, with empty content
         * `{label, content}` — content that is a list is kept, a string or a tuple
@@ -132,7 +132,7 @@ defmodule Drafter.Widget.TabbedContent do
   @doc """
   Builds the widget state from `props`.
 
-  Tabs are normalised into `%{id: _, label: _, content: _}` maps, and a tab whose
+  Tabs are normalized into `%{id: _, label: _, content: _}` maps, and a tab whose
   content is a single widget tuple has that widget mounted into `:child_widgets`
   at the same index; every other tab gets `nil` there. `:hovered_tab` starts as
   `nil` and `:highlighted_item` at `0`.
@@ -244,7 +244,7 @@ defmodule Drafter.Widget.TabbedContent do
   Replaces the state fields named in `props`, keeping the current value for any key
   that is absent.
 
-  New `:tabs` are normalised. `:highlighted_item` resets to `0` when
+  New `:tabs` are normalized. `:highlighted_item` resets to `0` when
   `:active_tab` changes and is otherwise kept. The embedded child widgets are
   remounted only when the number of tabs changes, so replacing a tab's widget
   content in place does not take effect.
@@ -296,10 +296,10 @@ defmodule Drafter.Widget.TabbedContent do
   Handles the panel's own events, replacing the dispatch `use Drafter.Widget`
   would otherwise generate.
 
-  Recognised events are the key bindings and mouse handling listed in the module
+  Recognized events are the key bindings and mouse handling listed in the module
   doc, plus `{:focus}` and `{:blur}`; blurring also clears `:hovered_tab`. A tab
   change resets `:highlighted_item` to `0` and notifies `:on_tab_change` with the
-  new tab's `:id`. Anything unrecognised returns `{:noreply, state}`.
+  new tab's `:id`. Anything unrecognized returns `{:noreply, state}`.
 
       iex> state = Drafter.Widget.TabbedContent.mount(%{tabs: ["One", "Two"]})
       iex> {:ok, switched} = Drafter.Widget.TabbedContent.handle_event({:key, :right}, state)
@@ -403,7 +403,7 @@ defmodule Drafter.Widget.TabbedContent do
   Builds the props map for a `{:tabbed_content, tabs, opts}` element.
 
   `tabs` is used when it is a non-empty list, otherwise `opts[:tabs]`, defaulting
-  to `[]`; the descriptors are passed through as given and `mount/1` normalises
+  to `[]`; the descriptors are passed through as given and `mount/1` normalizes
   them. `:on_tab_change` goes through `Drafter.Widget.Callback.wrap_1/1`.
   `:width` falls back to the width of `opts[:__rect__]`, itself defaulting to
   `%{width: 80}`. `:on_item_select` is not forwarded and the emitted `:classes`

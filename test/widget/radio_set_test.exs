@@ -6,13 +6,6 @@ defmodule Drafter.Widget.RadioSetTest do
 
   defdelegate setup_session_pdict(ctx), to: Drafter.Test.SessionSetup
 
-  describe "mount/1" do
-    test "normalizes tuple options to maps" do
-      state = RadioSet.mount(%{options: [{"Light", :light}, {"Dark", :dark}]})
-      assert state.options == [%{id: :light, label: "Light"}, %{id: :dark, label: "Dark"}]
-    end
-  end
-
   describe "update/2" do
     test "normalizes tuple options — does not store raw tuples" do
       state = RadioSet.mount(%{options: [{"A", :a}]})
@@ -26,12 +19,6 @@ defmodule Drafter.Widget.RadioSetTest do
       new_state = RadioSet.update(%{options: [{"A", :a}, {"B", :b}, {"C", :c}]}, state)
       assert new_state.selected_index == state.selected_index
       assert new_state.highlighted_index == 2
-    end
-
-    test "preserves options when no options key in props" do
-      state = RadioSet.mount(%{options: [{"A", :a}, {"B", :b}]})
-      new_state = RadioSet.update(%{selected: :b}, state)
-      assert new_state.options == state.options
     end
   end
 

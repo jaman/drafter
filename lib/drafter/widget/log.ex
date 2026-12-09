@@ -213,7 +213,7 @@ defmodule Drafter.Widget.Log do
   @doc """
   Turns the `{:log, opts}` element into a props map for `mount/1`.
 
-  The positional argument is ignored. `:class` is normalised into `:classes` and
+  The positional argument is ignored. `:class` is normalized into `:classes` and
   `:__app_module__` becomes `:app_module`.
 
       iex> props = Drafter.Widget.Log.from_component_opts(nil, lines: ["a"])

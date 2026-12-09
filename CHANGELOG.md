@@ -13,38 +13,47 @@ Versions marked with ★ were published to Hex.pm.
 - `FilePicker`'s `:show_hidden` (list dot-entries from the start) and `:places` (`{label, path}` entries added to its sidebar).
 - `TextArea` keeps a cursor that was at the end of its text at the end when the app replaces the text (through `:bind` or `update/2`), so text the app completes is typed on after.
 - `ESC` followed in the same read by another key parses as that key with `:alt` (`ESC CR` is `{:key, :enter, [:alt]}`), except before a sequence opener or another `ESC`.
-- `CodeView`'s `:highlighter`: a module implementing the now documented `Drafter.Syntax.Highlighter` behaviour, whose captures colour the code ahead of the `tree-sitter` CLI and the built-in Elixir highlighter.
+- `CodeView`'s `:highlighter`: a module implementing the now documented `Drafter.Syntax.Highlighter` behavior, whose captures color the code ahead of the `tree-sitter` CLI and the built-in Elixir highlighter.
 - `Drafter.Text.wrap_runs/2`: styled runs wrapped between words into lines of runs.
 - `Drafter.Widget`'s optional `height_for_width/3` and `Drafter.Layout.get_preferred_height/3`'s width: columns, scrollables, boxes, cards and a collapsible's content pass the width a child gets, and a widget whose height depends on it (wrapped text) answers for that width.
-- `box`'s `:surface`: the box is filled with that colour and its descendants are drawn on it: a cell a child draws on the theme's background, or with no background, takes the surface colour, so labels, lists, buttons and layout gaps inside a coloured panel sit on the panel. The nearest box with a surface decides.
+- `box`'s `:surface`: the box is filled with that color and its descendants are drawn on it: a cell a child draws on the theme's background, or with no background, takes the surface color, so labels, lists, buttons and layout gaps inside a colored panel sit on the panel. The nearest box with a surface decides.
 - `Drafter.Widget.SourceList` and `source_list/2`: a sidebar list in sections, as a desktop app's window sidebar, with rows of an icon and a title under section headings, the selected row drawn as selected, keyboard and mouse opening, and `source_list` stylesheet parts (`::heading`, `::icon`, `::item:selected`, `::item:hover`).
 - `Drafter.set_theme/1` and `Drafter.ThemeManager.set_theme/1` take a `%Drafter.Theme{}` of the app's own as well as a built-in theme's name.
 - `TextArea`'s `:border` (`:single`, `:rounded` or `:none`, which gives the border's rows and columns to the text) and `:placeholder_when: :empty` (the placeholder stays while the editor is focused and empty, with the cursor on its first cell).
 - `TextInput`'s `:border` (`:single`, `:rounded`, or `:none` for a one-row field) and `:prefix` (text drawn before the value that is not part of it, such as a search icon). The `text_input/1` element forwards `:style`.
 - `scrollable`'s `scrollbar: :overlay`: a muted line thumb with no track, as a desktop app's overlay scrollbar.
-- `Markdown`'s `:color`: the colour its text is drawn in over the theme's (headings keep theirs), such as `:text_muted` for a dimmed paragraph; `:style` stays under the theme.
+- `Markdown`'s `:color`: the color its text is drawn in over the theme's (headings keep theirs), such as `:text_muted` for a dimmed paragraph; `:style` stays under the theme.
+- `Drafter.Server.start_ssh/2`'s `:daemon`: the module that runs the SSH daemon, implementing the `Drafter.Transport.SSH.Daemon` behavior (default `:ssh`). `start_telnet/2`'s `:tcp`: the module that listens and carries telnet connections, implementing `Drafter.Transport.TCP` (default `Drafter.Transport.GenTCP`, over `:gen_tcp`). Either runs sessions with no port bound.
+- `clipboard: [local: false]` keeps `Drafter.Clipboard` off the machine's own clipboard tools: `copy/2` writes only the OSC 52 sequence and `paste/0` returns `{:error, :unavailable}`.
+- `Drafter.Terminal.Driver.start_link/1`'s `:terminal_size`: a function returning `{columns, rows}`, called wherever the driver would read the controlling terminal's size.
+- `Drafter.Clipboard.action/2`: the clipboard action (`:copy`, `:cut`, `:paste`, `:select_all`) a key and its modifiers are bound to, or `nil`.
 
 ### Changed
 
+- Documentation, guides and examples use American spelling: color, center, gray, license, behavior and the -ize words.
 - Widgets with an image renderer (gauge, chart, pie chart, digits, slider) draw with the terminal's graphics protocol by default: an unset `:renderer` and an unset run `:mode` resolve to `:auto` (kitty, iTerm2 or sixel, braille where the terminal has none) instead of `:text`. `renderer: :text`, `mode: :text` or `DRAFTER_MODE=text` keep cells.
 - `Markdown` wraps lines wider than the widget between words, keeping their styles, and asks for the rows the wrapped text takes where the layout knows its width; before, long lines ran off the right edge.
 - `Collapsible` list content defaults to the rows its child widgets need at the collapsible's width, in place of a fixed 10; `:content_height` still fixes it.
-- A `horizontal` row divides the width between its `:flex` children by their weights, as a `vertical` column divides height; before, every flexible child got an equal share whatever its `:flex`. A flexible child's `:max_width` caps it, and the columns it leaves go to the other flexible children, so a column can be centred with a flexible spacer on each side.
+- A `horizontal` row divides the width between its `:flex` children by their weights, as a `vertical` column divides height; before, every flexible child got an equal share whatever its `:flex`. A flexible child's `:max_width` caps it, and the columns it leaves go to the other flexible children, so a column can be centered with a flexible spacer on each side.
 - A `horizontal` row asks each child for its height at the width the child gets, so wrapped text in a row is as tall as its lines; children with `visible: false` no longer count.
 - A widget nested deeper is drawn over its ancestors among the layers of the same kind, so a box inside a box shows its border over the outer box's fill.
 - `TextArea` no longer takes `:focused_style`, which it stored and never drew with.
 
 ### Fixed
 
-- `TextInput` draws its placeholder in the theme's muted text colour, so an empty field no longer looks as if the placeholder had been typed.
-- `TextArea` draws its placeholder in the `text_area::placeholder` colour, and its `:style` is applied over the theme's text area style.
-- A tree-sitter capture with a dotted name (`keyword.function`, `string.special.symbol`) is coloured by its most specific part the theme has, down to `keyword` or `string`, instead of the default text colour.
+- `TextInput` draws its placeholder in the theme's muted text color, so an empty field no longer looks as if the placeholder had been typed.
+- `TextArea` draws its placeholder in the `text_area::placeholder` color, and its `:style` is applied over the theme's text area style.
+- A tree-sitter capture with a dotted name (`keyword.function`, `string.special.symbol`) is colored by its most specific part the theme has, down to `keyword` or `string`, instead of the default text color.
+- `Drafter.Server.start_telnet/2` returns once its acceptor is listening, so a client connecting straight after is no longer refused.
+- `TextInput` copies, cuts and pastes through `Drafter.Clipboard`, as `TextArea` does, so it honors the `:clipboard` setting and `:clipboard_keys`, and its copy reaches a remote user's terminal as OSC 52. It no longer runs `osascript` or `pbpaste` itself or keeps the clipboard in a `/tmp` file. An unbound clipboard key bubbles to the app.
+- A paste into `TextInput` replaces the selected text instead of inserting at the cursor beside it.
+- A paste into `TextInput` obeys `:restrict`, `:type` and `:max_length` as typing does: a paste holding a character they refuse, or one that would make the text longer than `:max_length`, is refused whole. Text that a keystroke or paste replaces no longer counts toward `:max_length`, so typing over a selection in a full field works.
 
 ## [0.6.0]
 
 ### Added
 
-- `Drafter.Prompt`: questions, menus and progress lines for command-line tools, drawn below the shell prompt with no alternate screen and no app module. `text/2`, `password/2`, `number/2`, `confirm/2`, `select/3`, `multiselect/3`, `search/3` and `readline/2` each return `{:ok, value}` or `{:error, reason}` and have a `!` twin; `form/1` asks a list of questions into a map; `spinner/3` and `progress/4` show a moving line while a function runs and keep what it prints above the line; `say/2` writes a status line. Text input has editing keys, history and Tab completion (`Drafter.Prompt.Completion` has word, path and command-line sources). When standard input is not a terminal each question reads one line instead. `Drafter.Prompt.Script.run/3` drives prompts from a list of keys in tests, and `Drafter.Prompt.Component` is the behaviour for a prompt of your own. See the new Command-Line Prompts guide and `examples/prompt/`.
+- `Drafter.Prompt`: questions, menus and progress lines for command-line tools, drawn below the shell prompt with no alternate screen and no app module. `text/2`, `password/2`, `number/2`, `confirm/2`, `select/3`, `multiselect/3`, `search/3` and `readline/2` each return `{:ok, value}` or `{:error, reason}` and have a `!` twin; `form/1` asks a list of questions into a map; `spinner/3` and `progress/4` show a moving line while a function runs and keep what it prints above the line; `say/2` writes a status line. Text input has editing keys, history and Tab completion (`Drafter.Prompt.Completion` has word, path and command-line sources). When standard input is not a terminal each question reads one line instead. `Drafter.Prompt.Script.run/3` drives prompts from a list of keys in tests, and `Drafter.Prompt.Component` is the behavior for a prompt of your own. See the new Command-Line Prompts guide and `examples/prompt/`.
 - `Drafter.Terminal.Stdin`, the one reader of standard input on the node, started with the application. It sends input to one subscriber at a time and holds what arrives while nobody is subscribed.
 - `Drafter.Terminal.RawMode`, which enters and leaves raw mode and reports a standard input that is not a terminal.
 
@@ -53,7 +62,7 @@ Versions marked with ★ were published to Hex.pm.
 - `Drafter.Terminal.Driver` reads standard input through `Drafter.Terminal.Stdin` instead of a reader of its own. The key typed after an app exited is no longer lost to that reader, so a program can ask a `Drafter.Prompt` question before or after `Drafter.run/2` (with `halt_on_exit: false`).
 
 - Native code lives in `priv/native/<os>-<cpu>` (`darwin-aarch64`, `linux-x86_64`, `windows-x86_64`) instead of a folder named after the full system architecture, which carried the build machine's OS version. `Drafter.Native.directory/0` returns the name. The `Makefile` derives it from the machine it builds for, including a cross compiler's `-target`, and writes under `$MIX_APP_PATH/priv` for a cross build, so releases cross-compiled with Burrito carry the right library. On a Windows target the `Makefile` builds nothing and the Elixir fallbacks stay in place.
-- `Drafter.Transport.SessionDriver.write/2`, the SSH and telnet drivers' writes and `Drafter.Accounts.change_password/4` time out after 30 seconds instead of waiting for ever, and the render writer's `flush/1` and the compositor's `sync/1` after 60 seconds, so a peer that stops reading cannot hold a caller. The wx window's wait still has no limit: it ends when the window does.
+- The session driver's `write/2`, the SSH and telnet drivers' writes and `Drafter.Accounts.change_password/4` time out after 30 seconds instead of waiting for ever, and the render writer's `flush/1` and the compositor's `sync/1` after 60 seconds, so a peer that stops reading cannot hold a caller. The wx window's wait still has no limit: it ends when the window does.
 - The package ships its MIT `LICENSE`.
 
 ### Fixed
@@ -109,7 +118,7 @@ Versions marked with ★ were published to Hex.pm.
 
 - Charts are drawn once as shapes and painted at the output's own resolution: an image at the terminal's pixel size per cell when the app asks for it with `cell_size: true`, braille at two by four dots per cell, or a block-character set's sub-cell grid. Every chart type, in every renderer, has the same stacking, gaps, fills, line widths, smoothing, weighted series, `zero_center` scaling, `show_baseline`, `area_fill: :inverted`, horizontal bars, bar labels and values, `bar_gap`, scrolling and panning.
 - Frames are written whole: a widget with `image_raster/2` (charts, gauges, pie charts, sliders, digits) has its image drawn for the frame that shows it, all such images in parallel in their widget servers, and `Drafter.Compositor.present_frame/2` writes the frame's text and images in one synchronized update. Text never moves without its images while scrolling, and a chart and the axes around it change together. Widgets that send their own images (`image/3`) keep their own timing.
-- The value readout works on `:bar`, `:clustered_bar`, `:stacked_bar` and `:range_bar` charts: the bar or group under the pointer (under its row for horizontal bars) is read, labelled with its `:bar_labels` entry, and a range bar shows `low – high`.
+- The value readout works on `:bar`, `:clustered_bar`, `:stacked_bar` and `:range_bar` charts: the bar or group under the pointer (under its row for horizontal bars) is read, labeled with its `:bar_labels` entry, and a range bar shows `low – high`.
 - Image widgets draw at the cell size the session's terminal reported, passed to each widget with the frame, so a pie chart or gauge started before the report still draws at full resolution.
 - A terminal that answers the window-size questions but not the cell-size one (iTerm2 answers `CSI 14 t` and `CSI 18 t`, not `CSI 16 t`) still gets a cell size: the startup query (`Drafter.Terminal.Reports.size_queries/0`) also asks iTerm2's own `OSC 1337 ; ReportCellSize`, whose reply becomes `{:cell_size, size}` in pixels, and failing that `Drafter.Session.Context.cell_size/0` divides the text area's pixels by its cells, rounded. Those replies arrive as `{:window_pixels, size}` and `{:text_cells, size}`.
 - Text drawn into images keeps every stroke at small cell sizes: each pixel row and column of a cell takes the glyph row or column with the most ink in the span it covers, inside the glyph's margins.
@@ -118,15 +127,15 @@ Versions marked with ★ were published to Hex.pm.
 
 - `:braille_area` charts accept `zero_center: :linear`: data crossing zero gets one linear axis from the lowest to the highest value, with zero where it falls.
 - `box/2` forwards `:border_style` and `:title_style`, and `Drafter.Widget.Box` applies `:border_style` to the border characters.
-- `box/2` takes `highlight_focus: true`: the border and title are drawn in the theme's primary colour while a widget inside the box has keyboard focus. The widget hierarchy keeps each box's `:focus_within` flag current as focus moves, is cleared, or its widget is removed.
+- `box/2` takes `highlight_focus: true`: the border and title are drawn in the theme's primary color while a widget inside the box has keyboard focus. The widget hierarchy keeps each box's `:focus_within` flag current as focus moves, is cleared, or its widget is removed.
 - `collapsible/3` takes `:summary`, dimmed text at the right end of the toggle row, and `:rule`, a dimmed line between the title and the summary. Title, summary and rule changes reach an already-mounted collapsible.
-- `scrollable/2` takes `scrollbar: :thin`: a line thumb in the primary colour on a dim line track.
+- `scrollable/2` takes `scrollbar: :thin`: a line thumb in the primary color on a dim line track.
 - `use Drafter.App` warns at compile time about a `handle_event` clause that can never run for a key press: one matching `{:char, c}` for printable ASCII (typing sends `{:key, :a}`) or `{:key, c}` with an integer (keys are atoms). The warning names the clause to write instead, or the `keybinding` declaration.
 
 - `Drafter.Visualization.Reduce`: `peaks/3`, `aligned_peaks/3`, `min_max/3` and `m4/2` reduce a series to the columns a plot can show while keeping its extremes and the original items.
 - Pixel, braille and cell-set charts fit their data to the raster width before drawing: line and step charts keep each column's minimum and maximum, area charts each column's peak, stacked series at shared indices.
 - Charts draw the y axis, the x axis line and the title around the plot in every renderer; a pixel chart's image fills the plot area inside them (`dx`/`dy` on its `Drafter.Render.Picture`).
-- Chart value readout on `:line`, `:braille`, `:step`, `:area`, `:braille_area` and `:stacked_area` charts: hovering (or clicking, when the app has hover off) highlights the column and shows a panel beside it, right of the cursor when it fits and otherwise left, with the `:x_labels` entry and each series' colour, name and value, ending in `… N more` when the series outnumber the rows; `Esc` hides it. A chart drawn as an image has the panel drawn into the image. Charts now declare `:hover`.
+- Chart value readout on `:line`, `:braille`, `:step`, `:area`, `:braille_area` and `:stacked_area` charts: hovering (or clicking, when the app has hover off) highlights the column and shows a panel beside it, right of the cursor when it fits and otherwise left, with the `:x_labels` entry and each series' color, name and value, ending in `… N more` when the series outnumber the rows; `Esc` hides it. A chart drawn as an image has the panel drawn into the image. Charts now declare `:hover`.
 - Chart options `:series_names` (names in the readout, default `series 1`, `series 2`, …), `:readout_format` (a function from a value to the text shown) and `:readout_sort` (`:none`, `:asc` or `:desc`).
 - Gaps in chart data: a `nil` in a `:line`, `:braille`, `:step`, `:area` or `:braille_area` series draws nothing at that position in every renderer and the series resumes after it, so series sampled on a shared time grid stay aligned. `Drafter.Visualization.Reduce` keeps a gap for a bucket holding only gaps and otherwise ignores them.
 - `box/2` forwards `:content_style`, and `Drafter.Widget.Box` fills the interior with it. A title longer than the top border is cut with `…`.
@@ -137,8 +146,8 @@ Versions marked with ★ were published to Hex.pm.
 ### Changed
 
 - `:braille_area` charts reduce long series with `Reduce.aligned_peaks/3` instead of LTTB, so spikes survive and stacked layers stay aligned.
-- A chart's y axis is labelled with the value range it was drawn against, including the stacked range of `:braille_area`, `:stacked_area` and `:stacked_bar` charts and the visible candles of a `:candlestick` chart.
-- `:fill_opacity` blends an area's colour toward the chart background rather than toward black.
+- A chart's y axis is labeled with the value range it was drawn against, including the stacked range of `:braille_area`, `:stacked_area` and `:stacked_bar` charts and the visible candles of a `:candlestick` chart.
+- `:fill_opacity` blends an area's color toward the chart background rather than toward black.
 - `Drafter.Widget.Digits` `:fit` writes text that no listed font fits in plain characters on one row, cut to the width with `…`, instead of clipping the last font.
 - An element with `visible: false` keeps the generated ids it would take reserved, so the widgets after it keep their ids and state whether it is shown or not.
 - A chart re-derives its value range only when its data changes or a fixed `:min_value`/`:max_value` is given, from cached data bounds. `:stacked_area` ranges cover the stacked totals.
@@ -206,9 +215,9 @@ Versions marked with ★ were published to Hex.pm.
 - **A changed row is written as the runs of cells that changed** (`Drafter.Render.RowDamage`), joined where they are close and written whole where most of it changed, rather than always as the whole row.
 
 - **Game controllers** — `use Drafter.App, controller: true` delivers `{:controller, event}` to `handle_event/2`: connections, buttons and axes in the Xbox layout. The reading is done by the separate `gamepad` package, which an app that wants controllers adds to its deps; drafter itself gains no build step. Local sessions only. `Drafter.terminal_opts/1` reports the setting as `:controller`.
-- **Block-character rendering for charts and sliders** — `renderer: :half | :quad | :sextant | :octant` (also as `DRAFTER_MODE` values and the `mode:` run option) draws the same raster the pixel path builds as block characters of that `FrenchCurve.Backend.Cells` glyph set, two colours per cell, through `Drafter.Widget.Chart.Pixel.cells_strips/3` and `Drafter.Widget.Slider.Pixel.cells_strips/3`. Octants (Unicode 16) match braille's resolution with solid pixels where the terminal or font draws them.
+- **Block-character rendering for charts and sliders** — `renderer: :half | :quad | :sextant | :octant` (also as `DRAFTER_MODE` values and the `mode:` run option) draws the same raster the pixel path builds as block characters of that `FrenchCurve.Backend.Cells` glyph set, two colors per cell, through `Drafter.Widget.Chart.Pixel.cells_strips/3` and `Drafter.Widget.Slider.Pixel.cells_strips/3`. Octants (Unicode 16) match braille's resolution with solid pixels where the terminal or font draws them.
 - **`Drafter.Widget.Chart.Pixel.cell_sets/0`** — the glyph sets accepted as modes, and the `t:Drafter.Widget.Chart.Pixel.drawing/0` type naming what `mode/2` returns.
-- **`Drafter.Draw.Strip.from_cells/1`** — a strip from one row of `{glyph, fg, bg}` cells, with neighbouring cells in the same two colours joined into one segment.
+- **`Drafter.Draw.Strip.from_cells/1`** — a strip from one row of `{glyph, fg, bg}` cells, with neighboring cells in the same two colors joined into one segment.
 - **`Drafter.Accounts.list/1`** — every account in registration order, each with its `:number`, username and props.
 - **`examples/spark/35_isometric_town.exs`** — an isometric and a first-person raycast view of one town, drawn as pixels or in any block-character set, with mouse targeting and game controller input.
 
@@ -227,7 +236,7 @@ Versions marked with ★ were published to Hex.pm.
 
 - A widget server stops when a process of the session it was started in ends, so a widget outliving its session no longer renders against a stopped theme manager and logs an error.
 - Elixir syntax highlighting works on Elixir 1.20, whose tokenizer returns three elements
-  where 1.19's returns two; on 1.20 every snippet came back uncoloured.
+  where 1.19's returns two; on 1.20 every snippet came back uncolored.
 
 - `Drafter.Server.stop_ssh/1,2` returns `:ok` when the daemon ends by itself while it is
   being stopped, as it does once its port is closed and its last session ends; it exited
@@ -299,7 +308,7 @@ Versions marked with ★ were published to Hex.pm.
 - **The accounts file is text** — one Erlang term per account, read by `:file.consult/1`; a binary file from before is read and rewritten as text.
 - **`start_ssh`'s `:ip` says exactly what to bind** — an address, `{0, 0, 0, 0}` for every IPv4 interface, `{0, 0, 0, 0, 0, 0, 0, 0}` for every IPv6 one, `:any` for both families, or a list of these bound by one daemon each on the same port (`{:ok, [pid]}`; `Drafter.Server.stop_ssh/1` stops either shape). A host reachable over IPv6 whose daemon was IPv4-only refused clients that resolved it to the IPv6 address.
 - **`Drafter.Accounts` numbers its accounts and takes `default_props:`** — a function from an account's number (0, 1, 2, … in registration order; a file from before numbering is numbered in name order when loaded) to props every account has unless its own say otherwise, so a server can hand each account something of its own.
-- **`label/2` takes runs** — a list of `{text, style}` pieces drawn side by side on one line as one widget, each in its own style over the label's; a line of many colours no longer needs a `horizontal` of many labels.
+- **`label/2` takes runs** — a list of `{text, style}` pieces drawn side by side on one line as one widget, each in its own style over the label's; a line of many colors no longer needs a `horizontal` of many labels.
 
 ### Changed
 
@@ -312,7 +321,7 @@ Versions marked with ★ were published to Hex.pm.
 - **Release support is claimed only when the terminal reports event types.** Any reply to the kitty keyboard query counted as "releases are reported", so a terminal that speaks the protocol without event types (bit 2 of its flags) — Alacritty — left apps waiting for `key_up` events that never came, and held keys stuck. The reply's flags are read now; `{:key_release_support, false}` says the terminal answered without them.
 - **Text beside an image no longer tears it.** A changed row an image lies on is written around the image, the cells it covers left alone, instead of over it with the image re-sent afterwards — on iTerm2 and sixel the rewrite erased a band of the image until the resend arrived, a flicker on every text change beside it, and the resend itself was the cost of a whole image per text change.
 - **`unmount/1` is called** — once, with the app's last state, on every way an app stops: `{:stop, reason}` from a callback, the global quit key, the runtime's `:shutdown`, and a linked process exiting. It was documented and never called.
-- **An arrow key with nothing focused reaches the app.** It used to focus the first focusable widget — a chat log or an input the app never asked to focus — and vanish. `Drafter.blur/1` now keeps focus away even when the widget it names is not focused or not drawn yet, and `Drafter.focus/1` on a widget not drawn yet takes effect once it appears. `scrollable/2`'s `focusable: false` is honoured, as its docs said.
+- **An arrow key with nothing focused reaches the app.** It used to focus the first focusable widget — a chat log or an input the app never asked to focus — and vanish. `Drafter.blur/1` now keeps focus away even when the widget it names is not focused or not drawn yet, and `Drafter.focus/1` on a widget not drawn yet takes effect once it appears. `scrollable/2`'s `focusable: false` is honored, as its docs said.
 - **A refused password is a denial, not an "Internal error".** With `auth: {:accounts, _}`, a wrong password or an unknown user crashed the daemon's password check on its first refusal (the failure count started as `:undefined`), so the client was disconnected with `Internal error` instead of `Permission denied, please try again`; only a correct password on the first try ever got in.
 - **An SSH session ends when its input does** — a dropped connection reaches the app as `:shutdown`, as a dropped telnet connection already did, so the app's `unmount/1` runs and nothing it started (processes, connections) outlives the session.
 
@@ -336,13 +345,13 @@ needs no source changes; a custom widget that paints images or declares traits d
 
 - **`Drafter.Pty.close/2` takes `:kill_after`** — milliseconds to wait before sending `SIGKILL` to the program's process group, for a program that ignores the `SIGHUP` that releasing the descriptors sends. The signal goes to the group, so children the program started go with it. `close/1` sends nothing further.
 - **`Drafter.Terminal.TermiosNif.load_error/0`** — why the native library is not in use, or `nil` when it loaded, carrying the path that was tried and the runtime's reason for refusing it. The loader leaves the Elixir fallbacks in place rather than stopping the module from loading, so a load failure otherwise showed up only as `:nif_not_loaded` at a later call. `Drafter.Pty.spawn/2` now returns `{:error, {:nif_unavailable, reason}}` in that case instead of raising.
-- **`Drafter.ScrollMath.visible_range/3`, `scroll_by/4`, `page/4` and `to_oldest/2`** — the operations a widget rendering virtual rows needs, so a large row set is windowed without materialising what falls outside it.
-- **`slider(opts)` widget** — a draggable value slider with a track, a fill and a thumb. Arrow keys move one step, `PageUp`/`PageDown` ten, `Home`/`End` jump to the ends of the range, and a press or drag anywhere on the track moves the thumb there (the gesture keeps tracking once the pointer leaves the widget). Supports `min`/`max`/`step`, `bind:` two-way binding, `on_change`, a label and a formatted readout that reserves the widest value in the range so the track never shifts, `:disabled`, per-part colour overrides, and `:horizontal` / `:vertical` orientation. An integer range keeps integer values; any other range works in floats rounded to the decimals the step implies. `Drafter.get_widget_value/1` and `set_widget_value/2` read and write its number.
+- **`Drafter.ScrollMath.visible_range/3`, `scroll_by/4`, `page/4` and `to_oldest/2`** — the operations a widget rendering virtual rows needs, so a large row set is windowed without materializing what falls outside it.
+- **`slider(opts)` widget** — a draggable value slider with a track, a fill and a thumb. Arrow keys move one step, `PageUp`/`PageDown` ten, `Home`/`End` jump to the ends of the range, and a press or drag anywhere on the track moves the thumb there (the gesture keeps tracking once the pointer leaves the widget). Supports `min`/`max`/`step`, `bind:` two-way binding, `on_change`, a label and a formatted readout that reserves the widest value in the range so the track never shifts, `:disabled`, per-part color overrides, and `:horizontal` / `:vertical` orientation. An integer range keeps integer values; any other range works in floats rounded to the decimals the step implies. `Drafter.get_widget_value/1` and `set_widget_value/2` read and write its number.
 - **Slider rendering through `french_curve`** — `renderer: :braille` draws the rounded track and disc thumb as braille cells, and a graphics protocol (`:auto`, `:pixel`, `:kitty`, `:iterm2`, `:sixel`) transmits it as a picture, falling back to braille where the terminal has none. The default `:text` renderer draws characters from the active skin, which now carries a `slider` glyph group.
-- **A font catalogue for `digits(value, opts)`** — `font:` selects `:block` (7×5 box-drawing outlines, the default), `:compact` (5×3), `:tall` (8×4 half blocks), `:pixel` (4×4 quadrants) or `:braille` (4×4). Every built-in font covers digits, upper and lower case, and common punctuation, so swapping one for another never drops characters, and a character a font cannot draw renders as blanks of the font's widest glyph rather than raising. `Drafter.Widget.Digits.Font` exposes `height/1`, `glyph_width/2`, `text_width/2` and `supports?/2` for laying out around a headline. See the [Large Text guide](guides/large_text.md).
+- **A font catalog for `digits(value, opts)`** — `font:` selects `:block` (7×5 box-drawing outlines, the default), `:compact` (5×3), `:tall` (8×4 half blocks), `:pixel` (4×4 quadrants) or `:braille` (4×4). Every built-in font covers digits, upper and lower case, and common punctuation, so swapping one for another never drops characters, and a character a font cannot draw renders as blanks of the font's widest glyph rather than raising. `Drafter.Widget.Digits.Font` exposes `height/1`, `glyph_width/2`, `text_width/2` and `supports?/2` for laying out around a headline. See the [Large Text guide](guides/large_text.md).
 - **FIGlet fonts in `digits`** — `Drafter.Widget.Digits.Figlet.load/1` reads a `.flf` file and `Drafter.Widget.Digits.Font.register/2` names it, after which `digits("Vellum", font: :slant)` works like any built-in. FIGlet fonts are proportional, so measure with `text_width/2` rather than assuming a cell.
 - **`digits` can render as a transmitted image** with `renderer:`, using the same graphics protocols as charts and sliders.
-- **`31_font_catalogue.exs` and `32_slider.exs` examples.** The `widgets.exs` showcase and the theme sandbox gallery gained sliders too.
+- **`31_font_catalog.exs` and `32_slider.exs` examples.** The `widgets.exs` showcase and the theme sandbox gallery gained sliders too.
 - **`Drafter.Clipboard`** — `copy/2` writes OSC 52 to the terminal the session is attached to, so a copy from an app served over SSH or telnet lands on the *client's* clipboard, and additionally writes the local clipboard through `pbcopy`, `clip`, `wl-copy`, `xclip` or `xsel` when one is on `PATH`. `paste/0` reads the clipboard of the machine the app process runs on. Both are configured by `clipboard:` in `Drafter.run/2` or `config :drafter` — `false` makes them no-ops returning `{:error, :disabled}`, and a keyword list sets the two directions separately (`clipboard: [copy: true, paste: false]`). Key bindings come from `:clipboard_keys`.
 - **A widget receives pasted text** by declaring `handles: [:paste]` and implementing `c:Drafter.Widget.handle_paste/2`.
 - **`Drafter.Pty`** — runs a program on a pseudoterminal and hands its byte stream to the caller. `spawn/2` allocates the pty, starts the program in a new session with the pty as its controlling terminal, and returns a handle whose ports deliver `{:data, bytes}` and `{:exit_status, status}` straight to the calling process, with no relay in between. `write/2` feeds standard input and `resize/3` sets the size, which makes the kernel deliver `SIGWINCH` to the program.
@@ -350,7 +359,7 @@ needs no source changes; a custom widget that paints images or declares traits d
 - **`refresh_rate` accepts a frame-rate string** — `"30fps"`, `"7.5fps"`, `"unlimited"`, `:unlimited`, or a millisecond integer, in `Drafter.run/2` or the app's `c:Drafter.App.refresh_rate/0`. Anything else raises `ArgumentError` rather than pacing at a silently wrong rate.
 - **`Drafter.Test.screen_text/1` and `screen_lines/1`** — what is on screen as plain text, so a test can assert on rendered output instead of only on state. `sync/1` blocks until the app has drained what it was sent.
 - **Docking in layout** — a child carrying `dock: :top | :bottom | :left | :right` is taken out of the normal flow and given the full span of that edge; the remaining space is what its undocked siblings share. `footer` docks to the bottom without being asked.
-- **Translucent colours.** A colour may carry an alpha component, which the compositor blends against what is already in the cell rather than replacing it.
+- **Translucent colors.** A color may carry an alpha component, which the compositor blends against what is already in the cell rather than replacing it.
 - **`radio_set(options, opts)` takes `:width`**, which fixes the column width when `:cols` lays the options out in a grid.
 - **`c:Drafter.Widget.image_active?/1`** — an optional callback saying whether a widget is painting a transmitted image right now.
 - **`Drafter.Compositor.write_raw/1`** — writes bytes to the terminal through the compositor, so output from an embedded program interleaves with the frame rather than racing it.
@@ -367,7 +376,7 @@ needs no source changes; a custom widget that paints images or declares traits d
 
 - **`Drafter.WidgetHierarchy` is documented.** `Drafter.Test.get_widget_hierarchy/1` returns it and the README describes its fields, but the module was marked internal, so the struct a test is handed had no reference to read.
 - **Element examples render again in the published docs.** A doctest written inside an option list was absorbed into that list, and its result line — `{:label, "Ready", []}` and fourteen others — was parsed as a Markdown attribute list and dropped. The examples always ran; only the rendered page lost them.
-- **`header(title, opts)` no longer shows a clock unless asked.** `:show_clock` now defaults to `false`, so a header draws a title and starts no timer of its own. Pass `show_clock: true` for the previous behaviour.
+- **`header(title, opts)` no longer shows a clock unless asked.** `:show_clock` now defaults to `false`, so a header draws a title and starts no timer of its own. Pass `show_clock: true` for the previous behavior.
 - **`option_list` draws its `▶` cursor only while focused**, and takes `:focused` as a mount option. Several lists can now sit side by side — arrow keys move between them and the highlight of an unfocused list stays put without competing for the eye. `Drafter.get_widget_state/1` reports the field.
 - **`Drafter.Compositor.put_image/4`** takes the placement map a widget's `image/3` returns (`%{dx:, dy:, cols:, rows:, stamp:, place:}`) instead of nine positional arguments. Custom widgets that transmit images must update their calls.
 - **Widget traits are declared with `use Drafter.Widget, traits: [...]`.** The Spark `traits do ... end` block is gone, and with it Drafter's dependency on a DSL compiler for widget definitions. A widget that used the block moves its trait list into the `use` options.
@@ -378,7 +387,7 @@ needs no source changes; a custom widget that paints images or declares traits d
 - **The framework's ETS tables are owned by a supervised process** for the lifetime of the application, so a crash in the process that happened to create one no longer takes the table with it.
 - **Terminal input is buffered across reads**, so an escape sequence split across two reads — common on slow links and under multiplexers — is reassembled instead of being delivered as garbage keys.
 - **`Drafter.Test`'s `send_*` functions block until the app has finished handling the input**, so a send and the assertion after it need no sleep between them.
-- **The API documentation has been rewritten throughout**, covering every public callback, element constructor, option and return value, with executable examples. The README now documents `Drafter.run/2`'s options, the two `handle_event` arities and which events reach each, screen types and their option defaults, selector syntax, and headless testing. Several previously documented behaviours were wrong — notably `Ctrl+C` was never a global quit key; `Ctrl+Q` is, and `Ctrl+C` is delivered to the app and is the copy binding inside text widgets.
+- **The API documentation has been rewritten throughout**, covering every public callback, element constructor, option and return value, with executable examples. The README now documents `Drafter.run/2`'s options, the two `handle_event` arities and which events reach each, screen types and their option defaults, selector syntax, and headless testing. Several previously documented behaviors were wrong — notably `Ctrl+C` was never a global quit key; `Ctrl+Q` is, and `Ctrl+C` is delivered to the app and is the copy binding inside text widgets.
 
 ### Removed
 
@@ -389,7 +398,7 @@ needs no source changes; a custom widget that paints images or declares traits d
 
 ### Fixed
 
-- **Terminals that speak sixel are detected.** Konsole, foot and mlterm drew braille where they could have drawn images: Drafter carried its own copy of the terminal rules, and that copy knew no sixel terminal at all. Detection now goes through `FrenchCurve.Capability.detect/1`, which also recognises kitty and ghostty from `TERM` alone — a kitty session that does not export `KITTY_WINDOW_ID`, such as one inside a multiplexer, previously fell back to braille.
+- **Terminals that speak sixel are detected.** Konsole, foot and mlterm drew braille where they could have drawn images: Drafter carried its own copy of the terminal rules, and that copy knew no sixel terminal at all. Detection now goes through `FrenchCurve.Capability.detect/1`, which also recognizes kitty and ghostty from `TERM` alone — a kitty session that does not export `KITTY_WINDOW_ID`, such as one inside a multiplexer, previously fell back to braille.
 - **A remote session detects the connecting client's terminal rather than the host's.** Every ssh and telnet session read the environment of the machine the server runs on, so a server started under a plain shell served braille to every client whatever they were running, and a server started inside kitty sent kitty escape sequences to clients that could not draw them.
 - **Switching a chart off a pixel renderer clears the graphic it already sent**, instead of leaving the old image on screen underneath the new glyphs, where the two appeared to alternate as rows repainted.
 - **Escape sequences in pasted text never reach a widget's buffer.** A paste is sanitized where it is handed to the focused widget, so it applies to `text_input`, `text_area` and `file_picker` as well as to widgets declaring `handles: [:paste]`. Ordinary text and the newlines of a multi-line paste come through unchanged.
@@ -443,7 +452,7 @@ needs no source changes; a custom widget that paints images or declares traits d
 
 - **CJK / multi-byte character input** — Japanese, Chinese, Korean, and emoji characters can now be typed into text inputs and text areas.
 - **Braille area chart** — new `chart_type: :braille_area` renders smooth stacked area charts using braille characters with per-series color blending. Ideal for live metrics dashboards.
-- **Collapsible focus behaviour** — children of collapsed sections are automatically excluded from keyboard navigation. Expanding a section makes its children navigable again.
+- **Collapsible focus behavior** — children of collapsed sections are automatically excluded from keyboard navigation. Expanding a section makes its children navigable again.
 
 ### Fixed
 
@@ -549,7 +558,7 @@ def on_timer(:ms, state), do: ...    # slow poll
 - `run_examples.exs` — interactive example gallery; run with `elixir run_examples.exs`
   to browse and launch all bundled examples. Returns to the gallery after each example
   exits. Note: the SSH example terminates the launcher on `Ctrl+C` — this is expected.
-- `Gauge` widget — semi-circular arc gauge rendered with braille characters; colour
+- `Gauge` widget — semi-circular arc gauge rendered with braille characters; color
   transitions through configurable low/mid/high thresholds as value increases.
 
   ```elixir
@@ -576,7 +585,7 @@ def on_timer(:ms, state), do: ...    # slow poll
 
 ## [0.1.22] - 2026-03-17
 ### Added
-- `Chart`: `area_fill: :inverted` option for area charts — fills from the baseline upward (braille dots at bottom, empty space above); default behaviour (dots at top) is unchanged
+- `Chart`: `area_fill: :inverted` option for area charts — fills from the baseline upward (braille dots at bottom, empty space above); default behavior (dots at top) is unchanged
 
 ### Fixed
 - `Chart`: `area_fill` prop was silently overwritten to `:default` on every re-render because `ComponentRenderer` always passed a default value; now passes `nil` when unspecified so `update/2` preserves the mounted value
@@ -586,12 +595,12 @@ def on_timer(:ms, state), do: ...    # slow poll
 - `ScrollableContainer`: `click_to_scroll: true` opt-in mode — scroll events are claimed by the parent container by default; `Ctrl+Click` inside the viewport toggles scroll-lock on that container (border highlights to show active state); clicking outside clears the lock. Nested scroll containers register themselves as exceptions at mount time so the per-event routing check only runs when exceptions exist (zero overhead when no nesting).
 
 ### Fixed
-- `WidgetHierarchy`: `find_scroll_container_at` now consults `scroll_exceptions` — a non-`click_to_scroll` inner container (e.g. `DataTable`'s internal scroller) is skipped when an outer `click_to_scroll` container has it registered as an exception and is not scroll-locked; Ctrl+Click locking the outer container restores normal inner-scroll behaviour
+- `WidgetHierarchy`: `find_scroll_container_at` now consults `scroll_exceptions` — a non-`click_to_scroll` inner container (e.g. `DataTable`'s internal scroller) is skipped when an outer `click_to_scroll` container has it registered as an exception and is not scroll-locked; Ctrl+Click locking the outer container restores normal inner-scroll behavior
 - `app_event_loop`: first keypress after closing a modal no longer dropped — when `dispatch_event_sync` causes all screens to pop, `render_app` is called immediately to produce a fresh, consistent `widget_hierarchy`; previously the stale hierarchy caused a spurious `phash2` mismatch that set `consumed = true` and silently swallowed the event
 - `ComponentRenderer`: auto-generated widget IDs are now namespaced by `app_module` (e.g. `ThemeSandbox_button_1` vs `InputModal_button_1`), eliminating ETS strip collisions between base-app and modal hierarchies that caused base-app widgets (e.g. the "Open Modal" button) to visually disappear when a modal was opened
 - `Drafter.App`: `on_scroll_active/1` optional callback — fires once on the first scroll event of a gesture; return updated state (e.g. `%{state | scrolling: true}`)
 - `Drafter.App`: `on_scroll_idle/1` optional callback — fires when the 150 ms debounce settles after the last scroll event; return updated state (e.g. flush pending data, clear scrolling flag)
-- `Drafter.App`: `on_message/2` optional callback — receives any process message not recognised by the drafter event loop (PubSub, `send/2`, GenServer casts, etc.); return updated state. Previously all such messages were silently dropped.
+- `Drafter.App`: `on_message/2` optional callback — receives any process message not recognized by the drafter event loop (PubSub, `send/2`, GenServer casts, etc.); return updated state. Previously all such messages were silently dropped.
 - `Drafter.run/2` / `run_session/3`: `scroll_optimization: false` opt-out — disables the fast render/debounce path and triggers a full `render_app` on every scroll tick. Default is `true`.
 
 ```elixir
@@ -623,7 +632,7 @@ Drafter.run(MyApp, scroll_optimization: false)
 - `WidgetServer`: `update_props` renders and writes to ETS when state changes but does **not** send `{:widget_render_needed}` — only autonomous widget state changes (events, timers) notify the event loop, eliminating redundant re-composites after `render_app`
 - `WidgetServer`: `update_props` with identical resulting state is a no-op (no render, no ETS write)
 - `ScrollableContainer`: scroll events use a fast render path — `render_hierarchy` re-clips ETS-cached strips without running `ComponentRenderer`; 150 ms debounce fires `render_app` once after scroll settles
-- `MouseProcessor`: `mouse_move` while a button is held routes to the `mouse_down_widget` regardless of cursor position, enabling drag-out-of-bounds behaviour; `mouse_up` after drag-release outside the originating widget notifies the `mouse_down_widget` so it can clear drag state
+- `MouseProcessor`: `mouse_move` while a button is held routes to the `mouse_down_widget` regardless of cursor position, enabling drag-out-of-bounds behavior; `mouse_up` after drag-release outside the originating widget notifies the `mouse_down_widget` so it can clear drag state
 
 ### Added
 - `WidgetStripCache`: ETS-backed strip store keyed by widget ID; lock-free reads from any process
@@ -641,7 +650,7 @@ Drafter.run(MyApp, scroll_optimization: false)
 
 ## [0.1.17] - 2026-03-15
 ### Added
-- `Digits`: `bg_data:` prop renders a braille line chart (4× vertical resolution per terminal row) behind the digit glyphs; `color:` sets the line colour; digits take priority where glyphs overlap braille dots
+- `Digits`: `bg_data:` prop renders a braille line chart (4× vertical resolution per terminal row) behind the digit glyphs; `color:` sets the line color; digits take priority where glyphs overlap braille dots
 - `Sparkline`: `orientation: :horizontal` renders each data point as a left-to-right bar using left-aligned eighth-block characters (`▏▎▍▌▋▊▉█`)
 - `Chart`: `pixel_style: :quadrant` option for line and scatter charts — uses quadrant block characters (`▖▗▘▝▚▞▛▜▟▙▀▄▌▐█`) at 2×2 pixel resolution per cell, giving larger/more visible dots than braille
 
@@ -658,7 +667,7 @@ Drafter.run(MyApp, scroll_optimization: false)
 
 ## [0.1.15] - 2026-03-15
 ### Added
-- `DataTable`: per-cell background colouring via `color_fn: (raw_value -> {r,g,b} | nil)` on column definitions; applied when the row is not selected
+- `DataTable`: per-cell background coloring via `color_fn: (raw_value -> {r,g,b} | nil)` on column definitions; applied when the row is not selected
 - `DataTable`: 3-state column sort cycle — click cycles ascending → descending → unsorted (restores original data order); `↕` indicator shown on all sortable-but-unsorted columns when `sortable: true`
 - `DataTable`: table-level `sortable: false` option disables all sort indicators and click-to-sort
 - `DataTable`: column width drag-resize — drag a column header to resize (when `locked: true`, the default); minimum 3 characters
@@ -734,7 +743,7 @@ Drafter.run(MyApp, scroll_optimization: false)
 
 ## [0.1.6] - 2026-03-14 ★
 ### Fixed
-- `RadioSet`: options passed as raw tuples were not normalised at mount; now always
+- `RadioSet`: options passed as raw tuples were not normalized at mount; now always
   stored as `%{id: _, label: _}` maps
 - `RadioSet`: options not updating on re-render after first mount
 - `RadioSet`: `highlighted_index` frozen after navigating before first selection
@@ -751,7 +760,7 @@ Drafter.run(MyApp, scroll_optimization: false)
 ## [0.1.4] - 2026-03-13 ★
 ### Fixed
 - SSH: reverse entry bug introduced when SSH support was added
-- Local startup issues with terminal initialisation
+- Local startup issues with terminal initialization
 
 ## [0.1.3] - 2026-03-13 ★
 ### Fixed
@@ -772,7 +781,7 @@ Drafter.run(MyApp, scroll_optimization: false)
 ## [0.1.0] - 2026-03-12 ★
 ### Added
 - Initial public release
-- Core framework: `Drafter.App` behaviour, widget lifecycle, event system
+- Core framework: `Drafter.App` behavior, widget lifecycle, event system
 - Widget library: Label, Button, TextInput, TextArea, Checkbox, Switch, RadioSet,
   SelectionList, OptionList, MaskedInput, Link, DataTable, Tree, DirectoryTree,
   Chart, Sparkline, ProgressBar, LoadingIndicator, Pretty, Digits, Log, RichLog,

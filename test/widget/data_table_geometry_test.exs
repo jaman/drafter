@@ -55,7 +55,7 @@ defmodule Drafter.Widget.DataTableGeometryTest do
     assert state.width == 60
   end
 
-  test "the thumb the renderer draws is the thumb the drag maths targets" do
+  test "the thumb the renderer draws is the thumb the drag math targets" do
     state = mounted_at(%{x: 0, y: 0, width: 60, height: 40}, 200)
     data_height = DataTable.get_data_height(state)
     total = length(state.data)

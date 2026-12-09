@@ -105,7 +105,7 @@ defmodule Drafter.Widget.RadioSet do
   @doc """
   Builds the widget state from `props`.
 
-  Options are normalised into `%{id: id, label: label}` maps. `:selected_index` and
+  Options are normalized into `%{id: id, label: label}` maps. `:selected_index` and
   `:highlighted_index` both start at the index of `:selected`, or at `0` when it is
   `nil` or matches nothing.
 
@@ -213,7 +213,7 @@ defmodule Drafter.Widget.RadioSet do
   Folds `:options`, `:selected`, `:on_change` and `:visible_height` into `state`
   and drops every other key.
 
-  New `:options` are normalised. A `:selected` that matches no option keeps the
+  New `:options` are normalized. A `:selected` that matches no option keeps the
   current index; new options without a `:selected` clamp the index to the last
   option. `:highlighted_index` follows `:selected_index` only when that index
   actually moved.
@@ -270,7 +270,7 @@ defmodule Drafter.Widget.RadioSet do
   Handles the radio set's own events, replacing the dispatch `use Drafter.Widget`
   would otherwise generate.
 
-  Recognised events:
+  Recognized events:
 
     * `{:key, :up}` / `{:key, :down}` - move `:highlighted_index`, returning
       `{:bubble, state}` unchanged at the first and last option

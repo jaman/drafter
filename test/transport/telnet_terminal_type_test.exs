@@ -1,6 +1,6 @@
 defmodule Drafter.Transport.TelnetTerminalTypeTest do
   @moduledoc """
-  Telnet TERMINAL-TYPE negotiation, over a real socket.
+  Telnet TERMINAL-TYPE negotiation.
 
   Telnet carries no environment, so the terminal a client is running is asked for
   rather than read: the server offers `DO TERMINAL-TYPE`, and a client that answers
@@ -10,6 +10,8 @@ defmodule Drafter.Transport.TelnetTerminalTypeTest do
   """
 
   use ExUnit.Case, async: false
+
+  alias Drafter.TestSupport.FakeTCP
 
   @iac 255
   @telnet_do 253
@@ -29,14 +31,12 @@ defmodule Drafter.Transport.TelnetTerminalTypeTest do
   end
 
   defp connect do
-    port = 35_600 + :rand.uniform(1500)
-    {:ok, server} = Drafter.Server.start_telnet(Echo, port: port)
-    Process.sleep(400)
-
-    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false], 2000)
+    port = System.unique_integer([:positive])
+    {:ok, server} = Drafter.Server.start_telnet(Echo, port: port, tcp: FakeTCP)
+    {:ok, socket} = FakeTCP.connect(port, active: false)
 
     on_exit(fn ->
-      :gen_tcp.close(socket)
+      FakeTCP.close(socket)
 
       if Process.alive?(server) do
         Process.unlink(server)
@@ -52,7 +52,7 @@ defmodule Drafter.Transport.TelnetTerminalTypeTest do
   defp recv_until(_socket, _matcher, acc, 0), do: {:timeout, acc}
 
   defp recv_until(socket, matcher, acc, attempts) do
-    case :gen_tcp.recv(socket, 0, 500) do
+    case FakeTCP.recv(socket, 0, 500) do
       {:ok, data} ->
         acc = acc <> data
         if matcher.(acc), do: {:ok, acc}, else: recv_until(socket, matcher, acc, attempts - 1)
@@ -102,7 +102,7 @@ defmodule Drafter.Transport.TelnetTerminalTypeTest do
     assert contains?(offer, <<@iac, @telnet_do, @telnet_ttype>>),
            "the server never offered TERMINAL-TYPE"
 
-    :gen_tcp.send(socket, <<@iac, @telnet_will, @telnet_ttype>>)
+    FakeTCP.send(socket, <<@iac, @telnet_will, @telnet_ttype>>)
 
     assert {:ok, request} =
              recv_until(
@@ -124,14 +124,14 @@ defmodule Drafter.Transport.TelnetTerminalTypeTest do
     socket = connect()
 
     recv_until(socket, &contains?(&1, <<@iac, @telnet_do, @telnet_ttype>>))
-    :gen_tcp.send(socket, <<@iac, @telnet_will, @telnet_ttype>>)
+    FakeTCP.send(socket, <<@iac, @telnet_will, @telnet_ttype>>)
 
     recv_until(
       socket,
       &contains?(&1, <<@iac, @telnet_sb, @telnet_ttype, @telnet_ttype_send, @iac, @telnet_se>>)
     )
 
-    :gen_tcp.send(
+    FakeTCP.send(
       socket,
       <<@iac, @telnet_sb, @telnet_ttype, @telnet_ttype_is>> <>
         "XTERM-KITTY" <> <<@iac, @telnet_se>>
@@ -163,7 +163,7 @@ defmodule Drafter.Transport.TelnetTerminalTypeTest do
 
     assert {:ok, _} = recv_until(socket, &contains?(&1, FrenchCurve.Capability.probe()))
 
-    :gen_tcp.send(socket, "\eP>|kitty(0.32.2)\e\\\e[?62;22c")
+    FakeTCP.send(socket, "\eP>|kitty(0.32.2)\e\\\e[?62;22c")
 
     assert await_loop_protocol() == :kitty
   end
@@ -172,7 +172,7 @@ defmodule Drafter.Transport.TelnetTerminalTypeTest do
     socket = connect()
 
     recv_until(socket, &contains?(&1, FrenchCurve.Capability.probe()))
-    :gen_tcp.send(socket, "\e[?62;22c")
+    FakeTCP.send(socket, "\e[?62;22c")
 
     assert await_loop_protocol() == nil
   end

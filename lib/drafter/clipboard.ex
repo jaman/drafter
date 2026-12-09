@@ -6,7 +6,8 @@ defmodule Drafter.Clipboard do
 
   `copy/2` writes an OSC 52 sequence to the terminal the session is attached to,
   and additionally to the local machine's clipboard via `pbcopy`, `clip`,
-  `wl-copy`, `xclip` or `xsel` when one of those is on `PATH`. For a session
+  `wl-copy`, `xclip` or `xsel` when one of those is on `PATH` and the `:local`
+  setting is not `false`. For a session
   served over ssh or telnet the sequence reaches the connected client's terminal,
   so the text lands on the client's clipboard.
 
@@ -34,8 +35,10 @@ defmodule Drafter.Clipboard do
   or `clipboard: false` passed to `Drafter.run/2` makes `copy/2` and `paste/0`
   no-ops returning `{:error, :disabled}`, and drops bracketed pastes before any
   widget sees them. A keyword list enables the two directions separately:
-  `clipboard: [copy: true, paste: false]`. Key bindings are configured with
-  `:clipboard_keys` — see `key/1`.
+  `clipboard: [copy: true, paste: false]`. `local: false` in that list keeps both
+  directions off the machine's own clipboard tools: `copy/2` writes only the OSC 52
+  sequence and `paste/0` returns `{:error, :unavailable}`. Key bindings are
+  configured with `:clipboard_keys` — see `key/1`.
   """
 
   alias Drafter.Compositor
@@ -73,7 +76,8 @@ defmodule Drafter.Clipboard do
   clipboard arrives as a bracketed paste instead.
 
   Returns `{:ok, text}`, `{:error, :unavailable}` when no clipboard tool is on
-  `PATH` or the tool fails, and `{:error, :disabled}` when `paste_enabled?/0` is false.
+  `PATH`, the tool fails or the `:local` setting is `false`, and `{:error, :disabled}`
+  when `paste_enabled?/0` is false.
   """
   @spec paste() :: {:ok, String.t()} | {:error, :disabled | :unavailable}
   def paste do
@@ -86,7 +90,7 @@ defmodule Drafter.Clipboard do
 
   @doc "Whether this run may write to the user's clipboard."
   @spec enabled?() :: boolean()
-  def enabled?, do: direction_enabled?(:copy)
+  def enabled?, do: setting_enabled?(:copy)
 
   @doc """
   Whether pasted text is delivered to this run at all.
@@ -95,7 +99,7 @@ defmodule Drafter.Clipboard do
   independently of `enabled?/0` via `config :drafter, clipboard: [paste: false]`.
   """
   @spec paste_enabled?() :: boolean()
-  def paste_enabled?, do: direction_enabled?(:paste)
+  def paste_enabled?, do: setting_enabled?(:paste)
 
   @doc """
   The key bound to `action`, as `{key, modifiers}`, or `nil` if unbound.
@@ -129,17 +133,32 @@ defmodule Drafter.Clipboard do
     end
   end
 
+  @doc """
+  The action `key` and `mods` are bound to: `:copy`, `:cut`, `:paste`, `:select_all`,
+  or `nil` when they are bound to none.
+
+      iex> Drafter.Clipboard.action(:v, [:ctrl])
+      :paste
+
+      iex> Drafter.Clipboard.action(:q, [:ctrl])
+      nil
+  """
+  @spec action(term(), [atom()]) :: :copy | :cut | :paste | :select_all | nil
+  def action(key, mods) do
+    Enum.find([:copy, :cut, :paste, :select_all], &key?(&1, key, mods))
+  end
+
   @doc "The bindings used when `:clipboard_keys` says nothing."
   @spec default_keys() :: keyword()
   def default_keys do
     [copy: {:c, [:ctrl]}, cut: {:x, [:ctrl]}, paste: {:v, [:ctrl]}, select_all: {:a, [:ctrl]}]
   end
 
-  defp direction_enabled?(direction) do
+  defp setting_enabled?(setting) do
     case Application.get_env(:drafter, :clipboard, true) do
       false -> false
       true -> true
-      opts when is_list(opts) -> Keyword.get(opts, direction, true) != false
+      opts when is_list(opts) -> Keyword.get(opts, setting, true) != false
       _other -> true
     end
   end
@@ -232,8 +251,12 @@ defmodule Drafter.Clipboard do
     _, _ -> :ok
   end
 
-  defp copy_command, do: find_command(copy_candidates())
-  defp paste_command, do: find_command(paste_candidates())
+  defp copy_command, do: local_command(copy_candidates())
+  defp paste_command, do: local_command(paste_candidates())
+
+  defp local_command(candidates) do
+    if setting_enabled?(:local), do: find_command(candidates)
+  end
 
   defp copy_candidates do
     case :os.type() do

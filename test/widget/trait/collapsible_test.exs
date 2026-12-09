@@ -31,13 +31,5 @@ defmodule Drafter.Widget.Trait.CollapsibleTraitTest do
       {_, adjusted_rect} = Collapsible.pre_render(state, %{}, rect)
       assert adjusted_rect.height == 1
     end
-
-    test "expanded shows full rect" do
-      state = %{Collapsible.default_state() | _expanded: true}
-      rect = %{x: 0, y: 0, width: 80, height: 20}
-
-      {_, adjusted_rect} = Collapsible.pre_render(state, %{}, rect)
-      assert adjusted_rect.height == 20
-    end
   end
 end

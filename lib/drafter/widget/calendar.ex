@@ -259,7 +259,7 @@ defmodule Drafter.Widget.Calendar do
   Turns the `{:calendar, opts}` element into a props map for `mount/1`.
 
   The positional argument is ignored; every prop comes from `opts`. `:class` is
-  normalised into `:classes` and `:on_select` is wrapped by
+  normalized into `:classes` and `:on_select` is wrapped by
   `Drafter.Widget.Callback.wrap_1/1`.
 
       iex> props = Drafter.Widget.Calendar.from_component_opts(nil, selected_date: ~D[2026-08-02])

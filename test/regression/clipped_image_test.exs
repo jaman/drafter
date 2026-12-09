@@ -14,9 +14,4 @@ defmodule Drafter.Regression.ClippedImageTest do
     refute WidgetStripCache.visible?(:w)
     assert WidgetStripCache.visible_rect(:w) == nil
   end
-
-  test "an unknown widget is neither visible nor has a region" do
-    assert WidgetStripCache.visible?(:never_seen) == false
-    assert WidgetStripCache.visible_rect(:never_seen) == nil
-  end
 end

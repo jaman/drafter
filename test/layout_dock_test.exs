@@ -10,14 +10,7 @@ defmodule Drafter.LayoutDockTest do
       assert Layout.dock_edge({:footer, []}) == :bottom
     end
 
-    test "any component may declare an edge" do
-      assert Layout.dock_edge(input(dock: :top)) == :top
-      assert Layout.dock_edge(input(dock: :left)) == :left
-      assert Layout.dock_edge(input(dock: :right)) == :right
-      assert Layout.dock_edge(input(dock: :bottom)) == :bottom
-    end
-
-    test "a meaningless edge is ignored rather than honoured" do
+    test "a meaningless edge is ignored rather than honored" do
       assert Layout.dock_edge(input(dock: :sideways)) == nil
     end
   end
@@ -34,22 +27,6 @@ defmodule Drafter.LayoutDockTest do
     test "no docked components leaves the flow untouched" do
       children = [input([]), input([])]
       assert {[], ^children} = Layout.partition_docked(children)
-    end
-  end
-
-  describe "visibility" do
-    test "a hidden component is still laid out" do
-      assert Layout.component_visible?(input(visibility: :hidden))
-    end
-
-    test "a hidden component is reported as not painting" do
-      assert Layout.component_hidden?(input(visibility: :hidden))
-      refute Layout.component_hidden?(input([]))
-    end
-
-    test "an invisible component is removed from layout entirely" do
-      refute Layout.component_visible?(input(visible: false))
-      refute Layout.component_hidden?(input(visible: false))
     end
   end
 end

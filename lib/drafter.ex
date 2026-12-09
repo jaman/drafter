@@ -157,7 +157,7 @@ defmodule Drafter do
   Called from an application that is already running, this pushes `app_module` as a
   nested session and returns to the caller when that session stops, rather than
   starting a second terminal. A nested session always returns `:ok`, whatever reason
-  it stopped for, and honours only `:props` and `:refresh_rate` from `opts` —
+  it stopped for, and honors only `:props` and `:refresh_rate` from `opts` —
   `:log` and `:halt_on_exit` belong to a standalone run.
 
   For a standalone run, returns `:ok` when the app stopped with `{:stop, :normal}` or
@@ -178,7 +178,8 @@ defmodule Drafter do
       user's clipboard via OSC 52 and the local clipboard tool. `false` makes copying
       a no-op returning `{:error, :disabled}` and drops bracketed pastes before any
       widget sees them. A keyword list sets the two directions separately, each
-      defaulting to `true`: `clipboard: [copy: true, paste: false]`.
+      defaulting to `true`: `clipboard: [copy: true, paste: false]`. Adding
+      `local: false` keeps the machine's own clipboard tools out of both directions.
     * `:syntax_highlighting` - `boolean()`, default `false`. `true` starts the
       tree-sitter server that `Drafter.Widget.CodeView` needs.
     * `:widget_libraries` - list of modules to register before the app mounts, each
@@ -444,7 +445,7 @@ defmodule Drafter do
   end
 
   @doc """
-  A labelled block that fills its space. Returns `{Drafter.Widget.Placeholder, props}`.
+  A labeled block that fills its space. Returns `{Drafter.Widget.Placeholder, props}`.
 
   `text` is placed under `:text` unless `opts` already carries a `:text` key.
 
@@ -453,7 +454,7 @@ defmodule Drafter do
     * `:text` - the caption. Default: the `text` argument, which this constructor
       always supplies; `Drafter.Widget.Placeholder` falls back to `"Placeholder"`
       when no `:text` reaches it. The first run of digits anywhere in the text picks
-      the pastel background, and text with no digits uses the first colour.
+      the pastel background, and text with no digits uses the first color.
     * `:style` - `map()` of segment style overrides. Default: a pastel background
       with a contrasting foreground, chosen from `:text`.
     * `:padding` - cells of inset. Default `2`.

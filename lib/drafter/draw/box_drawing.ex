@@ -288,7 +288,7 @@ defmodule Drafter.Draw.BoxDrawing do
   def border_style_chars(:double), do: get_chars(:double)
 
   @doc """
-  A box drawn around `content_lines` with `title` centred on the top edge.
+  A box drawn around `content_lines` with `title` centered on the top edge.
 
   The box is as wide as the longer of the longest content line and `title` plus
   two, so a title always has a line character on either side. An odd remainder puts

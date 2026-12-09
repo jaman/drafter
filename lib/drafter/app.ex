@@ -178,7 +178,7 @@ defmodule Drafter.App do
       `trap_focus` in its state — `Drafter.Widget.TextArea` with `trap_focus: true` —
       receives the key itself instead of moving focus.
     * `↑`, `↓`, `←`, `→` are offered to directional focus navigation first. They are
-      consumed when a neighbouring widget takes focus, and otherwise fall through to
+      consumed when a neighboring widget takes focus, and otherwise fall through to
       the focused widget and then to `handle_event/2`.
     * Every other key is dispatched to the focused widget, so what is reserved
       depends on which widget that is. A focused `Drafter.Widget.Button` consumes
@@ -220,7 +220,7 @@ defmodule Drafter.App do
 
   Any other term returned from `handle_event/3` is offered to the handlers
   registered with `Drafter.ActionRegistry`; see `Drafter.ActionHandler`. An
-  unrecognised term leaves the state unchanged. Any other term returned from
+  unrecognized term leaves the state unchanged. Any other term returned from
   `handle_event/2` raises `FunctionClauseError` in the loop.
 
   ## Element options
@@ -249,7 +249,7 @@ defmodule Drafter.App do
       element leaves the normal flow and takes the full span of that edge; the
       remaining space is shared by its undocked siblings. A `footer/1` element is
       docked to `:bottom` whether or not the option is given. Only a `vertical/2`
-      container honours this — inside a `horizontal/2` a docked child is laid out
+      container honors this — inside a `horizontal/2` a docked child is laid out
       like any other.
 
   A layout container reads `:gap` (default `0`) and `:padding` from its own options,
@@ -334,7 +334,7 @@ defmodule Drafter.App do
   Returns `{:ok, new_state}` to accept the change and re-render, `{:noreply, new_state}`
   to accept it without claiming the event, `{:stop, reason}` to end the app, or
   `{:error, reason}` to discard it, or a `t:screen_action/0`. Any other term is offered
-  to the handlers registered with `Drafter.ActionRegistry`, and an unrecognised one
+  to the handlers registered with `Drafter.ActionRegistry`, and an unrecognized one
   leaves the state unchanged — which is why the return type here is `term()` rather
   than a closed union.
 
@@ -614,7 +614,7 @@ defmodule Drafter.App do
       and the editing keys are consumed by a focused `Drafter.Widget.TextInput`;
       `Tab` and `Shift+Tab` are consumed whenever the tree has two or more focusable
       widgets; the arrow keys are consumed whenever directional navigation finds a
-      neighbour to move focus to.
+      neighbor to move focus to.
     * With no focusable widget in the tree, nothing is reserved except `Ctrl+Q`, and
       every binding — `Tab`, `Enter`, `:" "` included — fires.
 
@@ -1258,10 +1258,10 @@ defmodule Drafter.App do
     * `:content_style` - `map()` of style attributes for the interior fill, such as
       `%{bg: {r, g, b}}`. Default `%{}`.
     * `:highlight_focus` - `boolean()`, draw the border and title in the theme's primary
-      colour while a widget inside the box has keyboard focus. Default `false`.
-    * `:surface` - a colour (`{r, g, b}` or a theme token) the interior is filled
+      color while a widget inside the box has keyboard focus. Default `false`.
+    * `:surface` - a color (`{r, g, b}` or a theme token) the interior is filled
       with and its descendants are drawn on: a cell a child draws on the theme's
-      background, or with no background, takes this colour instead, so labels,
+      background, or with no background, takes this color instead, so labels,
       lists and layout gaps inside the box sit on it. The nearest enclosing box with
       a surface decides. Default `nil`.
 
@@ -1291,9 +1291,9 @@ defmodule Drafter.App do
     * `:border` - border style atom. Default: the current character set's border
       style, falling back to `:rounded`.
     * `:style` - `map()` of style attributes. Default `%{}`.
-    * `:border_color` - border colour. Default `nil`.
-    * `:background` - panel background colour. Default `nil`.
-    * `:color` - content foreground colour. Default `nil`.
+    * `:border_color` - border color. Default `nil`.
+    * `:background` - panel background color. Default `nil`.
+    * `:color` - content foreground color. Default `nil`.
     * `:class` - an atom or list of atoms. Default `[]`; reaches the widget as
       `:classes`.
 
@@ -1380,7 +1380,7 @@ defmodule Drafter.App do
   end
 
   @doc """
-  A labelled block that fills its space, for laying out a screen before its content
+  A labeled block that fills its space, for laying out a screen before its content
   exists. Returns `{:placeholder, opts}`.
 
   Options beyond the shared element keys, all forwarded to
@@ -1558,14 +1558,14 @@ defmodule Drafter.App do
   end
 
   @doc """
-  A labelled value bar. Returns `{:meter, opts}`.
+  A labeled value bar. Returns `{:meter, opts}`.
 
   Options beyond the shared element keys, all forwarded to `Drafter.Widget.Meter`:
 
     * `:value` - the reading, `0.0`..`1.0`. Default `0.0`.
     * `:label` - `String.t()` caption. Default `nil`.
     * `:orientation` - `:horizontal` (default) or `:vertical`.
-    * `:thresholds` - the widget's colour bands. Default: its own threshold list.
+    * `:thresholds` - the widget's color bands. Default: its own threshold list.
     * `:show_value` - `boolean()`. Default `true`.
     * `:show_label` - `boolean()`. Default `true`.
     * `:style` - `map()` of style attributes. Default `%{}`.
@@ -1671,7 +1671,7 @@ defmodule Drafter.App do
   end
 
   @doc """
-  An inspected Elixir term, formatted and syntax-coloured.
+  An inspected Elixir term, formatted and syntax-colored.
 
   Returns `{:pretty, data, opts}`. `data` is any term.
 

@@ -1,6 +1,6 @@
 Mix.install([{:drafter, path: Path.join(__DIR__, "../..")}, {:elixir_make, "~> 0.9"}, {:spark, "~> 2.6"}], consolidate_protocols: false)
 
-defmodule FontCatalogue do
+defmodule FontCatalog do
   use Drafter
 
   alias Drafter.Widget.Digits.{Figlet, Font, Image}
@@ -32,7 +32,7 @@ defmodule FontCatalogue do
 
   def render(state) do
     vertical([
-      header("Font Catalogue — #{renderer_label(state)}"),
+      header("Font Catalog — #{renderer_label(state)}"),
       horizontal(
         [
           vertical(
@@ -149,4 +149,4 @@ defmodule FontCatalogue do
   end
 end
 
-Drafter.run(FontCatalogue)
+Drafter.run(FontCatalog)

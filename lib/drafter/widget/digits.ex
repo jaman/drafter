@@ -9,7 +9,7 @@ defmodule Drafter.Widget.Digits do
 
   The glyphs live in `Drafter.Widget.Digits.Font`, which also accepts FIGlet
   fonts loaded at runtime. See the [large text guide](large_text.md) for the
-  catalogue and how to choose between fonts.
+  catalog and how to choose between fonts.
 
   ## Component tag
 
@@ -45,8 +45,8 @@ defmodule Drafter.Widget.Digits do
       `DRAFTER_MODE` overrides both. `:text` always
       draws cells
     * `:bg_data` - list of numbers. Default `nil`. When set, an area-chart fill is
-      drawn behind the digits using per-cell background colours
-    * `:color` - `{r, g, b}` fill colour for the area chart. Default
+      drawn behind the digits using per-cell background colors
+    * `:color` - `{r, g, b}` fill color for the area chart. Default
       `{0, 150, 255}`. Digit glyphs are drawn in an auto-contrasting foreground
     * `:bg_min` - value mapped to the bottom of the `:bg_data` area fill. Default `0`
     * `:bg_max` - value mapped to the top of the `:bg_data` area fill. Default `nil`,
@@ -159,7 +159,7 @@ defmodule Drafter.Widget.Digits do
 
   Returns `[]` for empty `:text`. Otherwise it emits one strip per row of the
   selected font's height, positioned horizontally according to `:align`. With
-  `:bg_data` set, each cell also carries the area-chart background colour for its
+  `:bg_data` set, each cell also carries the area-chart background color for its
   column.
 
       iex> Drafter.Widget.Digits.render(Drafter.Widget.Digits.mount(%{}), %{x: 0, y: 0, width: 20, height: 7})

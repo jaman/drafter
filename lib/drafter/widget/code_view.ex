@@ -111,7 +111,7 @@ defmodule Drafter.Widget.CodeView do
   splitting the document into lines.
 
   Both scroll offsets and `:focused` always start at `0`/`false`. Highlighting is
-  computed here, so a source with no recognised syntax leaves `:highlights` as
+  computed here, so a source with no recognized syntax leaves `:highlights` as
   `nil`.
 
       iex> cv = Drafter.Widget.CodeView.mount(%{source: "a\\nb\\nc"})

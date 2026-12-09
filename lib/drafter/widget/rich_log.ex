@@ -39,7 +39,7 @@ defmodule Drafter.Widget.RichLog do
       `false`. The gutter is as wide as the current line count plus two.
     * `:style` - `t:map/0` of style overrides passed to the theme computation.
       Default `%{}`.
-    * `:class` - theme class atom or list of them, normalised by
+    * `:class` - theme class atom or list of them, normalized by
       `Drafter.Style.normalize_classes/1` and reaching `mount/1` as `:classes`.
       Default `[]`.
     * `:height` - `t:pos_integer/0` read only by `preferred_height/2`, never by
@@ -48,7 +48,7 @@ defmodule Drafter.Widget.RichLog do
   ## Per-line metadata
 
   The `meta` map of a `{text, meta}` line may carry `:color` (default: the theme's
-  colour, falling back to `{200, 200, 200}`), `:background` (default: the theme's
+  color, falling back to `{200, 200, 200}`), `:background` (default: the theme's
   background, falling back to `{30, 30, 30}`), and `:bold`, `:dim`, `:italic` and
   `:underline`, each `false` by default.
 
@@ -104,7 +104,7 @@ defmodule Drafter.Widget.RichLog do
   Builds the widget state from `props`.
 
   Every option listed in the module doc is read here with the default stated there.
-  `:lines` is normalised into `{text, meta}` tuples and trimmed to the newest
+  `:lines` is normalized into `{text, meta}` tuples and trimmed to the newest
   `:max_lines`, and `:scroll_offset` always starts at `0`.
 
       iex> state = Drafter.Widget.RichLog.mount(%{lines: ["a", {"b", %{bold: true}}]})
@@ -215,7 +215,7 @@ defmodule Drafter.Widget.RichLog do
   Handles the log's own events, replacing the dispatch `use Drafter.Widget` would
   otherwise generate.
 
-  A plain props map is passed through `mount/1` first. Recognised events, each
+  A plain props map is passed through `mount/1` first. Recognized events, each
   returning `{:ok, new_state}`:
 
     * `{:write, content}` - append one line; `content` is a string or a
@@ -284,7 +284,7 @@ defmodule Drafter.Widget.RichLog do
   Replaces the state fields named in `props`, keeping the current value for any key
   that is absent.
 
-  New `:lines` are normalised and trimmed to `:max_lines`, and so are the existing
+  New `:lines` are normalized and trimmed to `:max_lines`, and so are the existing
   lines when `props` lowers `:max_lines`. `:scroll_offset` is never touched here.
 
       iex> state = Drafter.Widget.RichLog.mount(%{lines: ["a", "b", "c"]})
@@ -339,7 +339,7 @@ defmodule Drafter.Widget.RichLog do
   Builds the props map for a `{:rich_log, opts}` element.
 
   The positional argument is ignored. `:lines` is passed through as given —
-  `mount/1` does the normalising — `:class` is normalised into `:classes` and
+  `mount/1` does the normalizing — `:class` is normalized into `:classes` and
   `:__app_module__` becomes `:app_module`.
 
       iex> props = Drafter.Widget.RichLog.from_component_opts(nil, lines: ["a"])
@@ -382,7 +382,7 @@ defmodule Drafter.Widget.RichLog do
 
   @doc """
   Replaces `:lines` with the newest `:max_lines` entries of a `Drafter.RingBuffer`,
-  normalised into `{text, meta}` tuples.
+  normalized into `{text, meta}` tuples.
 
   The current lines are discarded whatever the buffer holds, including when it is
   empty. The rect is ignored.

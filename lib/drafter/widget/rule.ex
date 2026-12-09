@@ -28,7 +28,7 @@ defmodule Drafter.Widget.Rule do
     * `:height` - `t:pos_integer/0` read only by `preferred_height/2`, never by
       `mount/1`. Default `1`.
 
-  Every option except `:height` is live-updatable: `update/2` folds each recognised
+  Every option except `:height` is live-updatable: `update/2` folds each recognized
   key into the state and `update_props_from_mount/3` passes the full mount props
   through.
 
@@ -92,7 +92,7 @@ defmodule Drafter.Widget.Rule do
   @doc """
   Folds `props` into `state`, one key at a time.
 
-  Recognises `:orientation`, `:title`, `:title_align`, `:style`, `:line_style` and
+  Recognizes `:orientation`, `:title`, `:title_align`, `:style`, `:line_style` and
   `:app_module`; any other key is ignored and leaves the state untouched. `props`
   may be a map or a keyword list.
 

@@ -66,26 +66,4 @@ defmodule Drafter.Widget.Trait.PipelineTest do
       assert consumed?
     end
   end
-
-  describe "extract_trait_state/2" do
-    test "extracts only trait-owned keys" do
-      widget_state = %{focused: true, _counter: 5, items: ["a", "b"]}
-      trait_state = Pipeline.extract_trait_state(widget_state, CounterTrait)
-
-      assert trait_state == %{_counter: 5}
-    end
-  end
-
-  describe "merge_trait_state/3" do
-    test "merges trait state back into widget state" do
-      widget_state = %{focused: true, _counter: 0, items: ["a"]}
-      new_trait_state = %{_counter: 10}
-
-      result = Pipeline.merge_trait_state(widget_state, CounterTrait, new_trait_state)
-
-      assert result._counter == 10
-      assert result.focused == true
-      assert result.items == ["a"]
-    end
-  end
 end

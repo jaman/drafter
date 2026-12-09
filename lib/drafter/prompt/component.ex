@@ -1,6 +1,6 @@
 defmodule Drafter.Prompt.Component do
   @moduledoc """
-  Behaviour for one prompt: state, the keys that change it, and how it is drawn.
+  Behavior for one prompt: state, the keys that change it, and how it is drawn.
 
   `Drafter.Prompt.run/2` runs a component. It calls `c:init/1` once, then draws
   `c:render/3` and passes each event to `c:handle_event/2` until the component is done

@@ -7,15 +7,15 @@ defmodule Drafter.Color do
   `{r, g, b}` and `{r, g, b, a}` tuples.
 
   `parse/1` returns `{:ok, t()}` or `{:error, reason}` and handles strings and
-  tuples only. `normalize/1` covers the same inputs plus the named-colour atoms
+  tuples only. `normalize/1` covers the same inputs plus the named-color atoms
   listed below, converting any of them to a plain `{r, g, b}` tuple for segment
-  styles and falling back to white on anything it does not recognise.
+  styles and falling back to white on anything it does not recognize.
 
-  ## Named colours
+  ## Named colors
 
   `:black`, `:red`, `:green`, `:yellow`, `:blue`, `:magenta`, `:cyan`, `:white`,
   and a `:bright_`-prefixed variant of each. These are the palette values, not the
-  terminal's own ANSI colours.
+  terminal's own ANSI colors.
 
   ## Examples
 
@@ -48,11 +48,11 @@ defmodule Drafter.Color do
   @typedoc "A plain RGB triple, as carried on segment styles."
   @type rgb :: {0..255, 0..255, 0..255}
 
-  @typedoc "Anything `normalize/1` accepts: a colour string, a tuple, a struct, or a named atom."
+  @typedoc "Anything `normalize/1` accepts: a color string, a tuple, a struct, or a named atom."
   @type input :: String.t() | rgb() | {0..255, 0..255, 0..255, number()} | atom()
 
   @doc """
-  Build a colour from channel values.
+  Build a color from channel values.
 
   Each of `r`, `g` and `b` must be in `0..255`; anything else raises
   `FunctionClauseError`. `a` is clamped into `0.0..1.0` rather than rejected.
@@ -73,7 +73,7 @@ defmodule Drafter.Color do
   end
 
   @doc """
-  Build a colour from hue in degrees, saturation and lightness in percent.
+  Build a color from hue in degrees, saturation and lightness in percent.
 
   Hue wraps, so `-60` and `300` are the same. Saturation and lightness are clamped
   to `0..100`. `a` defaults to `1.0` and is clamped into `0.0..1.0`.
@@ -101,9 +101,9 @@ defmodule Drafter.Color do
   end
 
   @doc """
-  Hue in degrees, saturation and lightness in percent, for a colour.
+  Hue in degrees, saturation and lightness in percent, for a color.
 
-  Alpha is dropped. For a fully desaturated colour hue and saturation come back as
+  Alpha is dropped. For a fully desaturated color hue and saturation come back as
   the integer `0`, so compare numerically rather than by pattern match.
 
   ## Examples
@@ -121,7 +121,7 @@ defmodule Drafter.Color do
   end
 
   @doc """
-  The colour's `{r, g, b}` triple, dropping alpha.
+  The color's `{r, g, b}` triple, dropping alpha.
 
   ## Examples
 
@@ -133,7 +133,7 @@ defmodule Drafter.Color do
   def to_tuple(%__MODULE__{r: r, g: g, b: b}), do: {r, g, b}
 
   @doc """
-  The colour's `{r, g, b, a}` tuple, keeping alpha.
+  The color's `{r, g, b, a}` tuple, keeping alpha.
 
   ## Examples
 
@@ -145,9 +145,9 @@ defmodule Drafter.Color do
   def to_tuple_with_alpha(%__MODULE__{r: r, g: g, b: b, a: a}), do: {r, g, b, a}
 
   @doc """
-  Parse a colour string or tuple into a `t:t/0`.
+  Parse a color string or tuple into a `t:t/0`.
 
-  Named-colour atoms are *not* accepted here — use `normalize/1` for those.
+  Named-color atoms are *not* accepted here — use `normalize/1` for those.
 
   Error reasons are `:invalid_hex`, `:invalid_hex_length`, `:invalid_rgb`,
   `:invalid_hsl`, `:invalid_tuple` (a tuple that is not a valid RGB/RGBA tuple),
@@ -205,11 +205,11 @@ defmodule Drafter.Color do
   def parse(_), do: {:error, :invalid_format}
 
   @doc """
-  Convert any supported colour input to a plain `{r, g, b}` triple.
+  Convert any supported color input to a plain `{r, g, b}` triple.
 
-  Alpha is dropped. Unrecognised strings, unknown atoms and anything else fall back
+  Alpha is dropped. Unrecognized strings, unknown atoms and anything else fall back
   to white, `{255, 255, 255}` — this function never raises and never returns an error
-  tuple. Use `parse/1` when a bad colour should be reported rather than substituted.
+  tuple. Use `parse/1` when a bad color should be reported rather than substituted.
 
   ## Examples
 
@@ -222,7 +222,7 @@ defmodule Drafter.Color do
       iex> Drafter.Color.normalize(:bright_white)
       {255, 255, 255}
 
-      iex> Drafter.Color.normalize(:no_such_colour)
+      iex> Drafter.Color.normalize(:no_such_color)
       {255, 255, 255}
 
   """
@@ -268,10 +268,10 @@ defmodule Drafter.Color do
   def normalize(_), do: {255, 255, 255}
 
   @doc """
-  Normalize a colour to `{{r, g, b}, alpha}`, keeping the alpha channel.
+  Normalize a color to `{{r, g, b}, alpha}`, keeping the alpha channel.
 
   Accepts the same inputs as `normalize/1`. `alpha` is a float in `0.0..1.0`;
-  a colour with no alpha channel comes back as `1.0`. Use this where the alpha
+  a color with no alpha channel comes back as `1.0`. Use this where the alpha
   is still needed — the compositor blends against the cell beneath — and
   `normalize/1` where a plain RGB triple is wanted.
 

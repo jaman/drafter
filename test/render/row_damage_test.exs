@@ -13,7 +13,7 @@ defmodule Drafter.Render.RowDamageTest do
     assert RowDamage.runs(before, now) == [{2, 4}, {32, 2}]
   end
 
-  test "a change of colour alone counts" do
+  test "a change of color alone counts" do
     before =
       Strip.new([Segment.new("aaaa", %{fg: {1, 2, 3}}), Segment.new(String.duplicate("b", 20))])
 

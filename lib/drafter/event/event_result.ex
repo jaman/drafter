@@ -1,6 +1,6 @@
 defmodule Drafter.EventResult do
   @moduledoc """
-  Normalises what a widget's `handle_event/2` returned into the triple the router uses.
+  Normalizes what a widget's `handle_event/2` returned into the triple the router uses.
 
   `parse/2` maps every accepted return shape onto `{new_state, actions, mode}`, or
   the bare atom `:not_handled`. The modes are:
@@ -20,7 +20,7 @@ defmodule Drafter.EventResult do
   @type t :: {term(), list(), mode()} | :not_handled
 
   @doc """
-  Normalise a widget handler's return value.
+  Normalize a widget handler's return value.
 
   Accepted shapes, where `state` is the widget's new state and `actions` a list:
 

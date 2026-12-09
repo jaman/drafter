@@ -1,9 +1,9 @@
 defmodule Drafter.Screen do
   @moduledoc """
-  Behaviour and data structure for screens in a TUI application.
+  Behavior and data structure for screens in a TUI application.
 
   A screen encapsulates a full view with its own mount/render/event lifecycle.
-  `use Drafter.Screen` injects the behaviour, `import Drafter.App` (so every
+  `use Drafter.Screen` injects the behavior, `import Drafter.App` (so every
   element helper — `label/2`, `button/2`, `vertical/2` — is in scope), and
   overridable no-op implementations of `c:mount/1`, `c:render/1`,
   `c:handle_event/2`, `c:handle_event/3`, `c:on_resume/2`, `c:unmount/1` and
@@ -467,7 +467,7 @@ defmodule Drafter.Screen do
 
   `{:ok, state}` and `{:noreply, state}` come back as `{:ok, screen}` and
   `{:noreply, screen}` with the new state stored. Every other value — the
-  navigation results of `t:result/0`, and anything unrecognised — is returned
+  navigation results of `t:result/0`, and anything unrecognized — is returned
   exactly as the callback produced it, with the screen struct unchanged.
   """
   @spec handle_screen_event(t(), term()) :: {:ok, t()} | {:noreply, t()} | term()

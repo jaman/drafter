@@ -9,7 +9,7 @@ defmodule Drafter.Widget.DataTable do
 
   An optional vertical scrollbar is rendered in the rightmost column when the number of rows
   exceeds the visible area. The scrollbar supports click-to-jump and drag-to-scroll. Zebra
-  stripes alternate the background colour of odd rows when `:zebra_stripes` is enabled.
+  stripes alternate the background color of odd rows when `:zebra_stripes` is enabled.
 
   ## Column definition format
 
@@ -20,7 +20,7 @@ defmodule Drafter.Widget.DataTable do
     * `:width` — column width in characters, or `:auto` (default: `:auto`)
     * `:align` — cell alignment: `:left` (default), `:center`, or `:right`
     * `:sortable` — whether clicking the header sorts by this column (default: `true`)
-    * `:color_fn` — `(raw_value -> {r,g,b} | %{bg: {r,g,b}, fg: {r,g,b}} | nil)` applied to cell colours when not selected
+    * `:color_fn` — `(raw_value -> {r,g,b} | %{bg: {r,g,b}, fg: {r,g,b}} | nil)` applied to cell colors when not selected
 
   Shorthand forms are also accepted: `{:key, "Label"}` or just `:key`.
 
@@ -56,7 +56,7 @@ defmodule Drafter.Widget.DataTable do
       header costs one row of data height
     * `:show_cursor` - `t:boolean/0`, highlight the current cell column in the
       header. Default `true`
-    * `:zebra_stripes` - `t:boolean/0`, alternate row background colours. Default
+    * `:zebra_stripes` - `t:boolean/0`, alternate row background colors. Default
       `true`
     * `:show_scrollbars` - `t:boolean/0`, render a vertical scrollbar when the row
       count exceeds the data height. Default `true`
@@ -317,7 +317,7 @@ defmodule Drafter.Widget.DataTable do
   @doc """
   Builds the table state from `props`.
 
-  Columns are normalised from their shorthand forms, `:sort_by` is applied to the
+  Columns are normalized from their shorthand forms, `:sort_by` is applied to the
   data immediately, and the cursor starts on row `0` when there is any data and at
   `nil` when there is none. Nothing is selected initially, whatever
   `:selection_mode` is.

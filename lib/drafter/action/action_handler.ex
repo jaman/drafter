@@ -1,8 +1,8 @@
 defmodule Drafter.ActionHandler do
   @moduledoc """
-  Behaviour for handling application action return values.
+  Behavior for handling application action return values.
 
-  Implement this behaviour to intercept action tuples returned from `handle_event/3`
+  Implement this behavior to intercept action tuples returned from `handle_event/3`
   and translate them into state changes. Handlers live in the registering process's
   dictionary and are checked most-recently-registered first, stopping at the first
   that returns `{:ok, new_state}`. See `Drafter.ActionRegistry` for registration and

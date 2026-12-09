@@ -47,8 +47,8 @@ defmodule Drafter.Widget.ScrollableContainer do
       Held on the state and never read; no horizontal scrollbar is drawn.
       Mount-only.
     * `:scrollbar` - `:block` (default) draws the skin's solid thumb on a shaded
-      track; `:thin` draws a `┃` thumb in the primary colour on a dim `│` track with
-      no fill; `:overlay` draws only a `┃` thumb in the muted text colour, with no
+      track; `:thin` draws a `┃` thumb in the primary color on a dim `│` track with
+      no fill; `:overlay` draws only a `┃` thumb in the muted text color, with no
       track, as a desktop app's overlay scrollbar. Mount-only.
     * `:click_to_scroll` - `t:boolean/0`. Default `false`. Held on the state and
       only consulted together with the internal `:scroll_locked` flag, which
@@ -319,7 +319,7 @@ defmodule Drafter.Widget.ScrollableContainer do
   Handles the container's own events, replacing the dispatch `use Drafter.Widget`
   would otherwise generate.
 
-  Recognised events:
+  Recognized events:
 
     * `{:key, :up}` / `{:key, :down}` - one row
     * `{:key, :page_up}` / `{:key, :page_down}` - one viewport height

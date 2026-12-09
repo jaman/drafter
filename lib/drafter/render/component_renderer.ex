@@ -451,8 +451,8 @@ defmodule Drafter.ComponentRenderer do
 
   defp box_surface(nil, _theme), do: nil
 
-  defp box_surface(colour, theme),
-    do: %{from: theme.background, to: Drafter.Style.resolve_color(colour, theme)}
+  defp box_surface(color, theme),
+    do: %{from: theme.background, to: Drafter.Style.resolve_color(color, theme)}
 
   defp render_card(hierarchy, children, opts, rect, parent_id, id_counter, app_module) do
     widget_id = ns_widget_id(opts, app_module, "card", id_counter)

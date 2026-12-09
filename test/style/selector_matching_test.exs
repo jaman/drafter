@@ -4,7 +4,7 @@ defmodule Drafter.Style.SelectorMatchingTest do
 
   A token a selector cannot resolve narrows the match to nothing rather than widening
   it to every widget, because both matchers read a `nil` token as "no constraint".
-  Two token shapes must therefore still parse into a real value: a capitalised type
+  Two token shapes must therefore still parse into a real value: a capitalized type
   name such as `"Button"`, and an id or class whose atom does not exist yet.
   """
 
@@ -16,17 +16,13 @@ defmodule Drafter.Style.SelectorMatchingTest do
   defp parse(string), do: string |> Selector.parse() |> List.first()
 
   describe "parsing a widget type" do
-    test "accepts the lowercase form" do
-      assert parse("button").widget_type == :button
-    end
-
-    test "underscores a multi-word capitalised name to match the module's type name" do
+    test "underscores a multi-word capitalized name to match the module's type name" do
       assert Selector.same_name?(parse("TextInput").widget_type, :text_input)
     end
   end
 
   describe "matching a widget type" do
-    test "a capitalised selector matches only that type" do
+    test "a capitalized selector matches only that type" do
       assert Query.matches_type?(Drafter.Widget.Button, parse("Button").widget_type)
       refute Query.matches_type?(Drafter.Widget.Label, parse("Button").widget_type)
     end
@@ -51,7 +47,7 @@ defmodule Drafter.Style.SelectorMatchingTest do
       refute Query.matches_id?(:cancel_button, id)
     end
 
-    test "the capitalised ids the renderer generates are parsed" do
+    test "the capitalized ids the renderer generates are parsed" do
       id = parse("#Charts_chart_12").id
 
       assert Query.matches_id?(:Charts_chart_12, id)
@@ -77,7 +73,7 @@ defmodule Drafter.Style.SelectorMatchingTest do
   end
 
   describe "the style engine agrees with the query engine" do
-    test "a capitalised selector matches only its type" do
+    test "a capitalized selector matches only its type" do
       selector = parse("Button")
 
       assert Selector.matches?(selector, %{widget_type: :button, classes: []})

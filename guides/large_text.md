@@ -7,7 +7,7 @@ choose between them; the API reference lives in `Drafter.Widget.Digits.Font`.
 ## Contents
 
 - [Choosing a font](#choosing-a-font)
-- [How the rasterised fonts are built](#how-the-rasterised-fonts-are-built)
+- [How the rasterized fonts are built](#how-the-rasterized-fonts-are-built)
 - [Braille or quadrant](#braille-or-quadrant)
 - [FIGlet fonts and full-width layout](#figlet-fonts-and-full-width-layout)
 - [Rendering as an image](#rendering-as-an-image)
@@ -35,10 +35,10 @@ A character the font cannot draw renders as blanks of the font's widest glyph
 rather than raising. A display that loses one glyph is preferable to a display
 that crashes, and reserving the width keeps the surrounding layout intact.
 
-## How the rasterised fonts are built
+## How the rasterized fonts are built
 
 `:tall`, `:pixel` and `:braille` are not authored as glyph art. They are
-rasterised at compile time from a single set of 8×16 pixel bitmaps in
+rasterized at compile time from a single set of 8×16 pixel bitmaps in
 `Drafter.Widget.Digits.Bitmap`, using the pixel packings in
 `Drafter.Widget.Digits.Raster` — the same packings the chart renderers use, so a
 headline figure is drawn with the technique that draws the plot beside it.
@@ -61,7 +61,7 @@ Quadrant blocks survive terminal fonts with poor braille coverage. Prefer
 
 ## FIGlet fonts and full-width layout
 
-`Drafter.Widget.Digits.Figlet` parses `.flf` files, which opens the catalogue to
+`Drafter.Widget.Digits.Figlet` parses `.flf` files, which opens the catalog to
 the several hundred published FIGlet fonts — a far larger repertoire than is
 worth authoring by hand.
 

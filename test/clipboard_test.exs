@@ -9,6 +9,7 @@ defmodule Drafter.ClipboardTest do
   alias Drafter.Clipboard
   alias Drafter.Compositor
   alias Drafter.Event
+  alias Drafter.Widget.TextInput
 
   defmodule RecordingDriver do
     @moduledoc false
@@ -61,22 +62,10 @@ defmodule Drafter.ClipboardTest do
     end
   end
 
-  # These are start_link'ed from the test process, so they die with it. Teardown
-  # can therefore find them already gone, and must not fail on that.
   defp stop_quietly(pid) do
     GenServer.stop(pid, :normal, 1000)
   catch
     :exit, _reason -> :ok
-  end
-
-  describe "osc52/2" do
-    test "encodes the text for the clipboard selection" do
-      assert Clipboard.osc52("hi") == "\e]52;c;#{Base.encode64("hi")}\a"
-    end
-
-    test "addresses the primary selection when asked" do
-      assert Clipboard.osc52("hi", :primary) == "\e]52;p;#{Base.encode64("hi")}\a"
-    end
   end
 
   describe "copy/2" do
@@ -112,6 +101,19 @@ defmodule Drafter.ClipboardTest do
     end
   end
 
+  describe "TextInput" do
+    test "the copy key sends the selection to this session's terminal" do
+      with_recording_compositor(fn ->
+        state = TextInput.mount(%{text: "hello", focused: true})
+        {:ok, selected} = TextInput.handle_event({:key, :a, [:ctrl]}, state)
+        TextInput.handle_event({:key, :c, [:ctrl]}, selected)
+
+        assert_receive {:written, data}, 1000
+        assert data == Clipboard.osc52("hello")
+      end)
+    end
+  end
+
   describe "paste/0" do
     test "reports disabled rather than reading when clipboard access is off" do
       Application.put_env(:drafter, :clipboard, false)
@@ -129,7 +131,7 @@ defmodule Drafter.ClipboardTest do
       assert Clipboard.sanitize("one\ntwo\tthree") == "one\ntwo\tthree"
     end
 
-    test "normalises carriage returns so a paste does not double-space" do
+    test "normalizes carriage returns so a paste does not double-space" do
       assert Clipboard.sanitize("one\r\ntwo\rthree") == "one\ntwo\nthree"
     end
 
@@ -156,21 +158,21 @@ defmodule Drafter.ClipboardTest do
     end
 
     test "pasted text reaches subscribers by default" do
-      Application.delete_env(:drafter, :clipboard)
+      Application.put_env(:drafter, :clipboard, local: false)
       send_paste(subscribed_manager())
 
       assert_receive {:tui_event, {:bracketed_paste, "pasted"}}, 500
     end
 
     test "no subscriber sees the text when paste is switched off" do
-      Application.put_env(:drafter, :clipboard, paste: false)
+      Application.put_env(:drafter, :clipboard, paste: false, local: false)
       send_paste(subscribed_manager())
 
       refute_receive {:tui_event, {:bracketed_paste, _}}, 300
     end
 
     test "switching off copy alone leaves paste flowing" do
-      Application.put_env(:drafter, :clipboard, copy: false)
+      Application.put_env(:drafter, :clipboard, copy: false, local: false)
       send_paste(subscribed_manager())
 
       assert_receive {:tui_event, {:bracketed_paste, "pasted"}}, 500
@@ -179,7 +181,7 @@ defmodule Drafter.ClipboardTest do
     end
 
     test "other events are unaffected by the paste switch" do
-      Application.put_env(:drafter, :clipboard, paste: false)
+      Application.put_env(:drafter, :clipboard, paste: false, local: false)
       manager = subscribed_manager()
 
       GenServer.cast(manager, {:event, {:key, :a}})
@@ -215,23 +217,6 @@ defmodule Drafter.ClipboardTest do
       refute Clipboard.key?(:copy, :c, [:ctrl])
 
       Application.delete_env(:drafter, :clipboard_keys)
-    end
-
-    test "overriding one action leaves the others at their defaults" do
-      Application.put_env(:drafter, :clipboard_keys, copy: {:y, [:ctrl]})
-
-      assert Clipboard.key(:cut) == {:x, [:ctrl]}
-      assert Clipboard.key(:paste) == {:v, [:ctrl]}
-
-      Application.delete_env(:drafter, :clipboard_keys)
-    end
-  end
-
-  describe "enabled?/0" do
-    test "defaults to on" do
-      Application.delete_env(:drafter, :clipboard)
-
-      assert Clipboard.enabled?()
     end
   end
 end

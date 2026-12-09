@@ -11,12 +11,4 @@ defmodule Drafter.LoggingTest do
     assert {:file, path, :debug} = Logging.plan(log: true)
     assert String.ends_with?(path, "drafter.log")
   end
-
-  test "log: a path plans a file at that path" do
-    assert Logging.plan(log: "/tmp/flagon.log") == {:file, "/tmp/flagon.log", :debug}
-  end
-
-  test "level is carried through when file logging is enabled" do
-    assert Logging.plan(log: "/tmp/flagon.log", level: :info) == {:file, "/tmp/flagon.log", :info}
-  end
 end

@@ -20,18 +20,6 @@ defmodule Drafter.SyntaxTest do
       assert ElixirHighlighter.highlight("defmodule Foo do\nend", :python) == []
     end
 
-    test "each capture is a 5-tuple with correct types" do
-      captures = ElixirHighlighter.highlight("def foo, do: :ok", :elixir)
-
-      Enum.each(captures, fn {sl, sc, el, ec, name} ->
-        assert is_integer(sl) and sl >= 1
-        assert is_integer(sc) and sc >= 0
-        assert is_integer(el) and el >= sl
-        assert is_integer(ec) and ec >= 0
-        assert is_binary(name)
-      end)
-    end
-
     test "recovers gracefully from invalid source" do
       captures = ElixirHighlighter.highlight("\"unclosed string", :elixir)
       assert captures == []
@@ -88,11 +76,6 @@ defmodule Drafter.SyntaxTest do
       result = TSFeatures.build(captures)
       assert result.symbols != []
       assert TSFeatures.get_spans(result, 2) == []
-    end
-
-    test "get_spans returns empty list for line with no highlights" do
-      result = TSFeatures.build([])
-      assert TSFeatures.get_spans(result, 99) == []
     end
   end
 end

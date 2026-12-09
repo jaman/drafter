@@ -26,10 +26,10 @@ defmodule Drafter.Widget.Checkbox do
     * `:on_change` - `(boolean() -> term())` called with the new value after each
       toggle. Default `nil`. An exception raised inside it is caught and ignored
     * `:style` - `t:map/0` of style overrides. Default `%{}`. An `:app_module` key
-      inside this map selects the theme used for the box and label colours
+      inside this map selects the theme used for the box and label colors
     * `:focused` - `t:boolean/0` initial focus flag, read by `mount/1`. Default
       `false`
-    * `:class` - accepted by the element and normalised into a `:classes` prop, but
+    * `:class` - accepted by the element and normalized into a `:classes` prop, but
       `mount/1` and `update/2` both ignore it, so it has no effect
 
   `update/2` accepts `:label`, `:checked`, `:focused`, `:style` and `:on_change` and

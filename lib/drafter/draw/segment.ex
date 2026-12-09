@@ -4,7 +4,7 @@ defmodule Drafter.Draw.Segment do
 
   A `%Segment{}` stores the text content, a style map, and the pre-computed
   display column width (accounting for double-width CJK and emoji codepoints).
-  Style keys: `:fg` and `:bg` (RGB 3-tuples or color strings normalised to
+  Style keys: `:fg` and `:bg` (RGB 3-tuples or color strings normalized to
   RGB), `:bold`, `:dim`, `:italic`, `:underline`, `:reverse` (booleans).
   Multiple segments are assembled into a `Drafter.Draw.Strip` to form a
   single terminal line.
@@ -40,8 +40,8 @@ defmodule Drafter.Draw.Segment do
   A segment of `text` carrying `style`.
 
   The display width is measured on construction, with ANSI SGR sequences in `text`
-  excluded from the count. Colour values in `style` are normalised to RGB triples,
-  a translucent colour additionally storing its alpha under `alpha_key/1`.
+  excluded from the count. Color values in `style` are normalized to RGB triples,
+  a translucent color additionally storing its alpha under `alpha_key/1`.
 
   `style` defaults to `%{}`.
 
@@ -96,11 +96,11 @@ defmodule Drafter.Draw.Segment do
   @doc """
   The style key holding the alpha channel for `:fg` or `:bg`.
 
-  A translucent colour is stored as two style keys: the RGB triple under `:fg` or
+  A translucent color is stored as two style keys: the RGB triple under `:fg` or
   `:bg`, and its alpha, a float in `0.0..1.0`, under the key this returns. A style
   with no such key is fully opaque.
 
-  Only the compositor reads these keys. It blends the colour against the cell
+  Only the compositor reads these keys. It blends the color against the cell
   beneath and removes the alpha key, so a style reaching the ANSI encoders never
   carries one.
 
@@ -147,7 +147,7 @@ defmodule Drafter.Draw.Segment do
   @doc """
   Merge `style` into the segment's own style, `style` winning on shared keys.
 
-  Colour values are not normalised; pass RGB triples.
+  Color values are not normalized; pass RGB triples.
 
   ## Examples
 
@@ -339,7 +339,7 @@ defmodule Drafter.Draw.Segment do
   @doc """
   The SGR sequence that turns on `style`.
 
-  Returns the empty string for an empty style, or one that sets nothing. Colours
+  Returns the empty string for an empty style, or one that sets nothing. Colors
   are emitted as 24-bit `38;2` and `48;2` codes. Alpha keys emit nothing.
 
   ## Examples
@@ -361,7 +361,7 @@ defmodule Drafter.Draw.Segment do
   def style_codes(style), do: build_style_codes(style)
 
   @doc """
-  The style keys that are attribute flags rather than colours.
+  The style keys that are attribute flags rather than colors.
 
   ## Examples
 

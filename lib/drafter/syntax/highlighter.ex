@@ -1,14 +1,14 @@
 defmodule Drafter.Syntax.Highlighter do
   @moduledoc """
-  The behaviour of a highlighter `Drafter.Widget.CodeView` takes as its
-  `:highlighter`, and how a capture's name is coloured.
+  The behavior of a highlighter `Drafter.Widget.CodeView` takes as its
+  `:highlighter`, and how a capture's name is colored.
 
   `highlight(source, language)` returns tree-sitter captures, one per
-  coloured stretch of `source`: `{start_line, start_column, end_line,
+  colored stretch of `source`: `{start_line, start_column, end_line,
   end_column, name}`, lines from 1, columns in characters from 0, the end
   column exclusive, and `name` a tree-sitter highlight name such as
-  `"keyword.function"` or `"string.special"`. A name is coloured by its
-  most specific part the theme's syntax colours have: `"keyword.function"`
+  `"keyword.function"` or `"string.special"`. A name is colored by its
+  most specific part the theme's syntax colors have: `"keyword.function"`
   by `:keyword_function`, or else `:keyword`, or else `:default`.
 
       defmodule MyHighlighter do
@@ -25,7 +25,7 @@ defmodule Drafter.Syntax.Highlighter do
   @callback highlight(source :: String.t(), language :: atom() | String.t() | nil) :: [capture()]
 
   @doc """
-  The colour of a capture `name` in `syntax_colors`: the colour of its most
+  The color of a capture `name` in `syntax_colors`: the color of its most
   specific part, its parts separated by `.` or `_`, then `:default`'s, or
   `nil` when the map has neither.
   """

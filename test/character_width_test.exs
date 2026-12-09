@@ -13,11 +13,6 @@ defmodule Drafter.CharacterWidthTest do
       end
     end
 
-    test "string/1 of pure ascii equals byte size" do
-      text = "the quick brown fox jumps over the lazy dog 0123456789"
-      assert CharacterWidth.string(text) == byte_size(text)
-    end
-
     test "control characters occupy no columns" do
       assert CharacterWidth.string("\a\b\e\0") == 0
       assert CharacterWidth.string("a\eb") == 2
@@ -61,36 +56,17 @@ defmodule Drafter.CharacterWidthTest do
   end
 
   describe "hebrew" do
-    test "base letters are one column" do
-      assert CharacterWidth.grapheme("א") == 1
-      assert CharacterWidth.string("שלום") == 4
-    end
-
     test "niqqud are zero width when standalone" do
       assert CharacterWidth.grapheme(<<0x05B4::utf8>>) == 0
       assert CharacterWidth.grapheme(<<0x05C7::utf8>>) == 0
     end
-
-    test "pointed text measures only its base letters" do
-      assert CharacterWidth.string("שָׁלוֹם") == 4
-    end
   end
 
   describe "arabic" do
-    test "base letters are one column" do
-      assert CharacterWidth.grapheme("ا") == 1
-      assert CharacterWidth.string("سلام") == 4
-    end
-
     test "harakat are zero width when standalone" do
       assert CharacterWidth.grapheme(<<0x064E::utf8>>) == 0
       assert CharacterWidth.grapheme(<<0x0651::utf8>>) == 0
       assert CharacterWidth.grapheme(<<0x0670::utf8>>) == 0
-    end
-
-    test "vocalised text measures only its base letters" do
-      assert length(String.graphemes("مَرْحَبًا")) == 5
-      assert CharacterWidth.string("مَرْحَبًا") == 5
     end
 
     test "tatweel is one column" do

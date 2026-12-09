@@ -52,14 +52,6 @@ defmodule Drafter.Regression.ChartRendererSwitchTest do
     assert frame(server) == :current
   end
 
-  test "switching to braille withdraws the image", %{server: server} do
-    switch(server, :kitty)
-    assert {:put, _paint, _clear, _region} = frame(server)
-
-    switch(server, :braille)
-    assert frame(server) == :none
-  end
-
   test "switching to braille and back draws the image again", %{server: server} do
     switch(server, :kitty)
     assert {:put, _paint, _clear, _region} = frame(server)

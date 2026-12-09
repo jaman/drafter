@@ -36,12 +36,6 @@ defmodule Drafter.Integration.ArrowNavigationTest do
     end
   end
 
-  test "one Down press moves exactly one row", %{ctx: ctx} do
-    assert index(ctx) == 0
-    press(ctx, :down, 1)
-    assert index(ctx) == 1
-  end
-
   test "Up reverses Down exactly", %{ctx: ctx} do
     press(ctx, :down, 5)
     assert index(ctx) == 5

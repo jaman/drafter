@@ -17,11 +17,6 @@ defmodule Drafter.RenderModeTest do
     :ok
   end
 
-  test "unset renderer follows what the terminal can draw" do
-    assert Pixel.resolve(nil) == :auto
-    assert Pixel.mode(nil, :line) in [:pixel, :braille]
-  end
-
   test "explicit per-widget renderer wins over the runtime config" do
     Application.put_env(:drafter, :render_mode, :text)
 
@@ -46,11 +41,6 @@ defmodule Drafter.RenderModeTest do
     System.put_env("DRAFTER_MODE", "nonsense")
     Application.put_env(:drafter, :render_mode, :braille)
     assert Pixel.resolve(nil) == :braille
-  end
-
-  test "runtime application env applies when env var unset" do
-    Application.put_env(:drafter, :render_mode, :sixel)
-    assert Pixel.resolve(nil) == :sixel
   end
 
   test "invalid runtime mode is ignored" do

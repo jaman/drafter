@@ -154,7 +154,7 @@ defmodule Drafter.Pty do
       default, which sends nothing further. The signal goes to the group, so
       children the program started go with it. The group is probed with signal
       `0` first and left alone when it has already gone, so an exited program
-      whose id the system has since reused is not signalled in its place.
+      whose id the system has since reused is not signaled in its place.
 
   Background jobs a shell placed in their own process groups are not reached,
   which is also true of the terminal emulator you are reading this in.

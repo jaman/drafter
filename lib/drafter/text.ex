@@ -94,7 +94,7 @@ defmodule Drafter.Text do
   @doc """
   Wrap styled runs, `{text, style}`, into lines of at most `width`
   display columns, breaking between words. Each line is a list of runs,
-  neighbouring runs of the same style joined. The break falls before
+  neighboring runs of the same style joined. The break falls before
   the spaces between two words, and a wrapped line does not start with
   them; spaces at the start of the first line are kept. A word wider
   than a line is cut between graphemes. A `width` of `0` or less returns
@@ -293,7 +293,7 @@ defmodule Drafter.Text do
   end
 
   @doc """
-  Centre `text` within `width` display columns.
+  Center `text` within `width` display columns.
 
   `pad_char` defaults to `" "`. An odd amount of padding puts the extra column on the
   right. Text already at or over `width` is returned unchanged.

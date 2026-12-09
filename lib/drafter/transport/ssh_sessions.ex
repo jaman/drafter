@@ -3,7 +3,8 @@ defmodule Drafter.Transport.SSH.Sessions do
   The ssh sessions each ssh server runs, so a server stopping can end them cleanly.
 
   A server started by `Drafter.Server.start_ssh/2` is a listener: a reference
-  its daemons are recorded under (`listen/2`). Each session's shell process joins its
+  its daemons are recorded under, with the module running them (`listen/3`). Each
+  session's shell process joins its
   listener with its terminal driver (`join/2`). `close/2` ends every session of a
   daemon's listener: each client's terminal is restored, shown the notice and its
   channel closed by the shell's ordinary exit, before the caller stops the daemon.
@@ -30,10 +31,24 @@ defmodule Drafter.Transport.SSH.Sessions do
     :ok
   end
 
-  @doc "Record `daemons` as serving `listener`."
-  @spec listen(pid() | [pid()], reference()) :: :ok
-  def listen(daemons, listener) do
-    daemons |> List.wrap() |> Enum.each(&:ets.insert(@listeners, {&1, listener}))
+  @doc "Record `daemons`, run by `daemon_module`, as serving `listener`."
+  @spec listen(pid() | [pid()], reference(), module()) :: :ok
+  def listen(daemons, listener, daemon_module) do
+    daemons
+    |> List.wrap()
+    |> Enum.each(&:ets.insert(@listeners, {&1, listener, daemon_module}))
+  end
+
+  @doc """
+  The module `listen/3` recorded as running `daemon`, or `:error` for a daemon not
+  recorded or already closed.
+  """
+  @spec daemon_module(pid()) :: {:ok, module()} | :error
+  def daemon_module(daemon) do
+    case :ets.lookup(@listeners, daemon) do
+      [{^daemon, _listener, module}] -> {:ok, module}
+      [] -> :error
+    end
   end
 
   @doc "Record the calling shell process, with its terminal `driver`, as a session of `listener`."
@@ -51,7 +66,7 @@ defmodule Drafter.Transport.SSH.Sessions do
   @spec close(pid(), String.t()) :: :ok
   def close(daemon, notice) do
     case :ets.take(@listeners, daemon) do
-      [{^daemon, listener}] -> end_sessions(listener, notice)
+      [{^daemon, listener, _module}] -> end_sessions(listener, notice)
       [] -> :ok
     end
   end
@@ -63,7 +78,7 @@ defmodule Drafter.Transport.SSH.Sessions do
       @listeners
       |> :ets.tab2list()
       |> Enum.flat_map(fn {daemon, _listener} -> :ets.take(@listeners, daemon) end)
-      |> Enum.map(fn {_daemon, listener} -> listener end)
+      |> Enum.map(fn {_daemon, listener, _module} -> listener end)
       |> Enum.uniq()
       |> Enum.each(&end_sessions(&1, notice))
     end

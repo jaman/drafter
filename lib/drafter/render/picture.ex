@@ -20,9 +20,9 @@ defmodule Drafter.Render.Picture do
 
   Two optional keys change how a stored kitty image is sent, each on its own:
 
-    * `format: :png` sends it as a PNG — a palette one when it has at most 256 colours —
+    * `format: :png` sends it as a PNG — a palette one when it has at most 256 colors —
       instead of deflated raw pixels (`FrenchCurve.Backend.Kitty.encode/2`), usually far
-      smaller for flat-coloured pictures
+      smaller for flat-colored pictures
     * `swap: true` keeps it under two image ids, a new frame stored under the one not on
       screen, placed, and only then the old one deleted, the whole sent as one
       synchronized update, so the terminal never shows the region empty between frames

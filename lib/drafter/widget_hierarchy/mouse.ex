@@ -13,7 +13,7 @@ defmodule Drafter.WidgetHierarchy.Mouse do
   @type result :: {hierarchy(), list()}
 
   @doc """
-  Route a mouse event, honouring an in-progress drag capture.
+  Route a mouse event, honoring an in-progress drag capture.
 
   While a widget holds drag capture, `:drag` and `:mouse_up` events go to it
   regardless of where the pointer is, and `:mouse_up` releases the capture. Anything

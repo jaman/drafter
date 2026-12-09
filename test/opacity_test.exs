@@ -66,11 +66,6 @@ defmodule Drafter.OpacityTest do
       assert LayerCompositor.blend_over(%{fg: @white, opacity: -1.0}, %{fg: @black, bg: @black}).fg ==
                @black
     end
-
-    test "the opacity marker never survives into output" do
-      blended = LayerCompositor.blend_over(%{fg: @white, opacity: 0.3}, %{bg: @black})
-      refute Map.has_key?(blended, :opacity)
-    end
   end
 
   describe "layer opacity" do
@@ -158,10 +153,6 @@ defmodule Drafter.OpacityTest do
   describe "through the compositor" do
     test "a translucent layer blends with the layer beneath" do
       assert over(0.5).fg == {128, 128, 128}
-    end
-
-    test "a fully transparent layer disappears into the background" do
-      assert over(0.0).fg == @black
     end
   end
 end

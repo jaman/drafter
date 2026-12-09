@@ -25,7 +25,7 @@ defmodule Drafter.Widget.TextArea do
       `:lines`. Through the element the content comes from `:bind` instead.
     * `:bind` - app-state key atom for two-way binding of the text. Default: none.
     * `:placeholder` - `t:String.t/0` hint shown while the content is empty and the
-      widget unfocused. Default `""`. Drawn in the `text_area::placeholder` colour.
+      widget unfocused. Default `""`. Drawn in the `text_area::placeholder` color.
     * `:placeholder_when` - `:blurred` (default) shows the placeholder only while
       the editor is unfocused; `:empty` shows it whenever the content is empty, with
       the cursor on its first cell while focused.
@@ -640,7 +640,7 @@ defmodule Drafter.Widget.TextArea do
   end
 
   def handle_event({:key, key, mods}, %{focused: true} = state) when is_list(mods) do
-    clipboard_action(clipboard_binding(key, mods), state)
+    clipboard_action(Drafter.Clipboard.action(key, mods), state)
   end
 
   def handle_event({:key, :backspace}, %{focused: true} = state) do
@@ -702,10 +702,6 @@ defmodule Drafter.Widget.TextArea do
   end
 
   defp row_count(state), do: length(state.lines)
-
-  defp clipboard_binding(key, mods) do
-    Enum.find([:copy, :cut, :paste, :select_all], &Drafter.Clipboard.key?(&1, key, mods))
-  end
 
   defp clipboard_action(:select_all, state), do: {:ok, Selection.select_all(state)}
 

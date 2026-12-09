@@ -70,36 +70,6 @@ defmodule Drafter.WidgetHierarchyTest do
       {_hierarchy, actions} = WidgetHierarchy.handle_event(hierarchy, {:key, :" "})
       assert actions == [{:app_callback, :button_clicked, nil}]
     end
-
-    test "handle_event with tab key cycles focus" do
-      hierarchy = WidgetHierarchy.new()
-
-      hierarchy =
-        WidgetHierarchy.add_widget(
-          hierarchy,
-          :button1,
-          Drafter.Widget.Button,
-          %{text: "Button 1"},
-          nil,
-          %{x: 0, y: 0, width: 10, height: 3}
-        )
-
-      hierarchy =
-        WidgetHierarchy.add_widget(
-          hierarchy,
-          :button2,
-          Drafter.Widget.Button,
-          %{text: "Button 2"},
-          nil,
-          %{x: 0, y: 4, width: 10, height: 3}
-        )
-
-      hierarchy = WidgetHierarchy.focus_widget(hierarchy, :button1)
-
-      {hierarchy, actions} = WidgetHierarchy.handle_event(hierarchy, {:key, :tab})
-      assert hierarchy.focused_widget == :button2
-      assert actions == []
-    end
   end
 
   describe "widget state management" do

@@ -51,7 +51,7 @@ defmodule Drafter.Prompt do
 
   ## Appearance
 
-  Colours come from the active `Drafter.Theme` and symbols from the active skin; see
+  Colors come from the active `Drafter.Theme` and symbols from the active skin; see
   `Drafter.Prompt.Style`. Every function takes `style:` with overrides for
   `Drafter.Prompt.Style.current/1`.
 
@@ -342,7 +342,7 @@ defmodule Drafter.Prompt do
       Drafter.Prompt.say(:success, "Created my_app")
 
   `kind` is `:info`, `:success`, `:warning` or `:error`. The line goes to standard
-  output, coloured when standard output is a terminal.
+  output, colored when standard output is a terminal.
   """
   @spec say(:info | :success | :warning | :error, String.t()) :: :ok
   def say(kind, message) when kind in [:info, :success, :warning, :error] do

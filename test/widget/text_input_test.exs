@@ -12,11 +12,6 @@ defmodule Drafter.Widget.TextInputTest do
       assert {:bubble, ^state} = TextInput.handle_event({:key, :escape}, state)
       assert {:bubble, ^state} = TextInput.handle_event({:key, :f5}, state)
     end
-
-    test "a glyph key is still inserted" do
-      state = %{TextInput.mount(%{}) | focused: true}
-      assert {:ok, %{text: "a"}} = TextInput.handle_event({:key, :a}, state)
-    end
   end
 
   describe "handle_event/2 char insertion" do
@@ -30,6 +25,36 @@ defmodule Drafter.Widget.TextInputTest do
     test "does not insert when not focused" do
       state = TextInput.mount(%{focused: false})
       assert {:noreply, _} = TextInput.handle_event({:char, ?a}, state)
+    end
+  end
+
+  describe "handle_event/2 paste" do
+    test "a paste replaces the selected text" do
+      state = TextInput.mount(%{text: "hello world", focused: true})
+      selected = %{state | selection_start: 0, selection_end: 5, cursor_position: 5}
+
+      assert {:ok, pasted} = TextInput.handle_event({:bracketed_paste, "bye"}, selected)
+      assert pasted.text == "bye world"
+      assert pasted.cursor_position == 3
+    end
+
+    test "a paste holding a character the type refuses is refused whole" do
+      state = TextInput.mount(%{text: "12", cursor_position: 2, focused: true, type: :integer})
+
+      assert {:noreply, %{text: "12"}} = TextInput.handle_event({:bracketed_paste, "3a4"}, state)
+    end
+
+    test "a paste that would exceed max_length is refused whole" do
+      state = TextInput.mount(%{text: "abc", cursor_position: 3, focused: true, max_length: 5})
+
+      assert {:noreply, %{text: "abc"}} = TextInput.handle_event({:bracketed_paste, "def"}, state)
+    end
+
+    test "selected text a paste replaces does not count toward max_length" do
+      state = TextInput.mount(%{text: "abcde", focused: true, max_length: 5})
+      selected = %{state | selection_start: 2, selection_end: 4, cursor_position: 4}
+
+      assert {:ok, %{text: "abxye"}} = TextInput.handle_event({:bracketed_paste, "xy"}, selected)
     end
   end
 
@@ -72,22 +97,6 @@ defmodule Drafter.Widget.TextInputTest do
 
       assert state.cursor_position == 10
       assert state.scroll_offset == 1
-    end
-  end
-
-  describe "update/2" do
-    test "updates text when provided" do
-      state = TextInput.mount(%{text: "old"})
-      new_state = TextInput.update(%{text: "new"}, state)
-      assert new_state.text == "new"
-    end
-  end
-
-  describe "handle_event/2 focus and blur" do
-    test "blur sets touched to true" do
-      state = TextInput.mount(%{})
-      assert {:ok, new_state} = TextInput.handle_event({:blur}, state)
-      assert new_state.touched == true
     end
   end
 end

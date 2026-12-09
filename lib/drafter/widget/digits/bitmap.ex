@@ -1,6 +1,6 @@
 defmodule Drafter.Widget.Digits.Bitmap do
   @moduledoc """
-  The glyph shapes behind the rasterised fonts in `Drafter.Widget.Digits.Font`.
+  The glyph shapes behind the rasterized fonts in `Drafter.Widget.Digits.Font`.
 
   Each character is one 8×16 pixel bitmap: seven columns of shape and one of
   side bearing, twelve rows of shape between a row of ascender space and three

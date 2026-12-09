@@ -11,7 +11,7 @@ defmodule Drafter.Transport.SessionStartupTest do
 
   use ExUnit.Case, async: false
 
-  alias Drafter.TestSupport.ScreenModel
+  alias Drafter.TestSupport.{FakeTCP, ScreenModel}
 
   defmodule Ticker do
     @moduledoc false
@@ -45,14 +45,12 @@ defmodule Drafter.Transport.SessionStartupTest do
   defp connect(opts), do: connect(Ticker, opts)
 
   defp connect(app_module, opts) do
-    port = 35_000 + :rand.uniform(1500)
-    {:ok, server} = Drafter.Server.start_telnet(app_module, [port: port] ++ opts)
-    Process.sleep(400)
-
-    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false], 2000)
+    port = System.unique_integer([:positive])
+    {:ok, server} = Drafter.Server.start_telnet(app_module, [port: port, tcp: FakeTCP] ++ opts)
+    {:ok, socket} = FakeTCP.connect(port, active: false)
 
     on_exit(fn ->
-      :gen_tcp.close(socket)
+      FakeTCP.close(socket)
 
       if Process.alive?(server) do
         Process.unlink(server)
@@ -65,7 +63,7 @@ defmodule Drafter.Transport.SessionStartupTest do
 
   defp read_until(socket, seen, pattern, attempts \\ 30) do
     Enum.reduce_while(1..attempts, seen, fn _attempt, acc ->
-      accumulate(:gen_tcp.recv(socket, 0, 400), acc, pattern)
+      accumulate(FakeTCP.recv(socket, 0, 400), acc, pattern)
     end)
   end
 

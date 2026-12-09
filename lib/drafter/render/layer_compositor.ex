@@ -10,7 +10,7 @@ defmodule Drafter.LayerCompositor do
 
   The named constructors fix the `z_index` for the usual roles:
 
-    * `background_layer/2` — 0, base theme colours and panel fills
+    * `background_layer/2` — 0, base theme colors and panel fills
     * `content_layer/3` — 10, text, panels, cards
     * `chrome_layer/3` — 30, borders, scrollbars, focus indicators
     * `widget_layer/6` — `z_base` plus a depth derived from the widget, see its

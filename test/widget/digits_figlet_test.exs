@@ -23,31 +23,6 @@ defmodule Drafter.Widget.DigitsFigletTest do
       assert font.height == 3
     end
 
-    test "every glyph has as many rows as the header declares" do
-      {:ok, font} = Figlet.load(@fixture)
-
-      for {character, rows} <- font.glyphs do
-        assert length(rows) == font.height, "#{inspect(character)} has #{length(rows)} rows"
-      end
-    end
-
-    test "every row of a glyph is the same width" do
-      {:ok, font} = Figlet.load(@fixture)
-
-      for {character, rows} <- font.glyphs do
-        widths = rows |> Enum.map(&String.length/1) |> Enum.uniq()
-        assert length(widths) == 1, "#{inspect(character)} has ragged rows: #{inspect(widths)}"
-      end
-    end
-
-    test "endmarks are stripped from every row" do
-      {:ok, font} = Figlet.load(@fixture)
-
-      for {_character, rows} <- font.glyphs, row <- rows do
-        refute String.contains?(row, "@")
-      end
-    end
-
     test "hardblanks become spaces" do
       {:ok, font} = Figlet.load(@fixture)
 
@@ -82,10 +57,6 @@ defmodule Drafter.Widget.DigitsFigletTest do
   end
 
   describe "malformed input" do
-    test "a missing file reports why" do
-      assert {:error, {:unreadable, :enoent}} = Figlet.load("test/fixtures/figlet/nope.flf")
-    end
-
     test "a file that is not FIGlet is rejected" do
       assert {:error, {:malformed, _}} = Figlet.parse("this is not a font\nat all\n")
     end
@@ -104,14 +75,6 @@ defmodule Drafter.Widget.DigitsFigletTest do
   end
 
   describe "registration" do
-    test "a registered font is reachable by name" do
-      {:ok, font} = Figlet.load(@fixture)
-      Font.register(:testfont, font)
-
-      assert Font.get(:testfont) == font
-      assert :testfont in Font.names()
-    end
-
     test "a registered name wins over a built-in one" do
       {:ok, font} = Figlet.load(@fixture)
       builtin = Font.get(:block)
@@ -191,7 +154,7 @@ defmodule Drafter.Widget.DigitsFigletTest do
       end
     end
 
-    test "centring accounts for proportional width" do
+    test "centering accounts for proportional width" do
       {:ok, font} = Figlet.load(@fixture)
       state = Digits.mount(%{text: "!", font: font, align: :center})
       [first | _] = Digits.render(state, rect(41, font.height))

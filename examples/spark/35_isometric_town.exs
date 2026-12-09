@@ -842,9 +842,9 @@ defmodule IsoTown.Blit do
     Map.update!(rows, y, &splice(&1, x, <<red, green, blue, 255>>, width))
   end
 
-  def plot(rows, _x, _y, _colour, _width, _height), do: rows
+  def plot(rows, _x, _y, _color, _width, _height), do: rows
 
-  def line(rows, {x0, y0}, {x1, y1}, colour, width, height) do
+  def line(rows, {x0, y0}, {x1, y1}, color, width, height) do
     steps = max(abs(x1 - x0), abs(y1 - y0))
 
     Enum.reduce(0..steps//1, rows, fn step, acc ->
@@ -854,17 +854,17 @@ defmodule IsoTown.Blit do
         acc,
         round(x0 + (x1 - x0) * fraction),
         round(y0 + (y1 - y0) * fraction),
-        colour,
+        color,
         width,
         height
       )
     end)
   end
 
-  def polyline(rows, points, colour, width, height) do
+  def polyline(rows, points, color, width, height) do
     points
     |> Enum.chunk_every(2, 1, :discard)
-    |> Enum.reduce(rows, fn [from, to], acc -> line(acc, from, to, colour, width, height) end)
+    |> Enum.reduce(rows, fn [from, to], acc -> line(acc, from, to, color, width, height) end)
   end
 end
 
@@ -897,7 +897,7 @@ defmodule IsoTown.Path do
   @steps [{1, 0}, {-1, 0}, {0, 1}, {0, -1}]
 
   def find(world, from, to) do
-    if World.walkable?(world, centre(to)),
+    if World.walkable?(world, center(to)),
       do: search(world, :queue.from_list([from]), %{from => nil}, to),
       else: nil
   end
@@ -925,10 +925,10 @@ defmodule IsoTown.Path do
   end
 
   defp open?(world, {x, y}, {dx, dy}) do
-    World.walkable?(world, centre({x + dx, y + dy})) and
+    World.walkable?(world, center({x + dx, y + dy})) and
       (dx == 0 or dy == 0 or
-         (World.walkable?(world, centre({x + dx, y})) and
-            World.walkable?(world, centre({x, y + dy}))))
+         (World.walkable?(world, center({x + dx, y})) and
+            World.walkable?(world, center({x, y + dy}))))
   end
 
   defp unwind(_came_from, nil, path), do: path
@@ -936,7 +936,7 @@ defmodule IsoTown.Path do
   defp unwind(came_from, cell, path),
     do: unwind(came_from, Map.fetch!(came_from, cell), [cell | path])
 
-  def centre({x, y}), do: {x + 0.5, y + 0.5}
+  def center({x, y}), do: {x + 0.5, y + 0.5}
 end
 
 defmodule IsoTown.Walk do
@@ -1290,8 +1290,8 @@ defmodule IsoTown.World do
         %{floor: floor, block: nil, prop: prop}
 
       Map.has_key?(@blocks, char) ->
-        {material, storeys} = Map.fetch!(@blocks, char)
-        %{floor: :cobble, block: %{material: material, storeys: storeys, door: nil}, prop: nil}
+        {material, stories} = Map.fetch!(@blocks, char)
+        %{floor: :cobble, block: %{material: material, stories: stories, door: nil}, prop: nil}
 
       true ->
         raise "unknown legend character #{inspect(char)}"
@@ -1340,7 +1340,7 @@ defmodule IsoTown.World do
   defp grow([], pending, building, _char, _chars), do: {building, pending}
 
   defp grow([{x, y} | queue], pending, building, char, chars) do
-    neighbours =
+    neighbors =
       for {dx, dy} <- Map.values(@sides),
           position = {x + dx, y + dy},
           MapSet.member?(pending, position),
@@ -1348,9 +1348,9 @@ defmodule IsoTown.World do
           do: position
 
     grow(
-      queue ++ neighbours,
-      Enum.reduce(neighbours, pending, &MapSet.delete(&2, &1)),
-      Enum.reduce(neighbours, building, &MapSet.put(&2, &1)),
+      queue ++ neighbors,
+      Enum.reduce(neighbors, pending, &MapSet.delete(&2, &1)),
+      Enum.reduce(neighbors, building, &MapSet.put(&2, &1)),
       char,
       chars
     )
@@ -1497,7 +1497,7 @@ defmodule IsoTown.Iso do
          geometry,
          {width, height}
        ) do
-    colour = aim_colour(view)
+    color = aim_color(view)
     {rx, ry} = rotate_cell({ax, ay}, facing, world.size)
 
     corners =
@@ -1507,17 +1507,17 @@ defmodule IsoTown.Iso do
       )
 
     foot = project(rotate_point({player.x, player.y}, facing, world.size), origin, geometry)
-    centre = project(rotate_point({ax + 0.5, ay + 0.5}, facing, world.size), origin, geometry)
+    center = project(rotate_point({ax + 0.5, ay + 0.5}, facing, world.size), origin, geometry)
 
     path_points =
       for cell <- Map.get(view, :path, []) || [] do
-        project(rotate_point(Path.centre(cell), facing, world.size), origin, geometry)
+        project(rotate_point(Path.center(cell), facing, world.size), origin, geometry)
       end
 
     rows
-    |> Blit.line(foot, centre, {200, 200, 210}, width, height)
+    |> Blit.line(foot, center, {200, 200, 210}, width, height)
     |> Blit.polyline(path_points, {255, 230, 120}, width, height)
-    |> Blit.polyline(corners, colour, width, height)
+    |> Blit.polyline(corners, color, width, height)
   end
 
   defp label_overlay(rows, _world, %{aim: nil}, _origin, _geometry, _size), do: rows
@@ -1533,7 +1533,7 @@ defmodule IsoTown.Iso do
     from = {trunc(:math.floor(player.x)), trunc(:math.floor(player.y))}
     text = Ruler.label(view.ruler, Ruler.distance(view.ruler, from, {ax, ay}))
     scale = max(1, div(2, geometry.shrink))
-    label = Linocut.Font.render(text, aim_colour(view), scale: scale)
+    label = Linocut.Font.render(text, aim_color(view), scale: scale)
 
     stamp = %{
       width: label.width,
@@ -1553,7 +1553,7 @@ defmodule IsoTown.Iso do
     )
   end
 
-  defp aim_colour(%{path: path, range: range, ruler: ruler, aim: aim, player: player}) do
+  defp aim_color(%{path: path, range: range, ruler: ruler, aim: aim, player: player}) do
     from = {trunc(:math.floor(player.x)), trunc(:math.floor(player.y))}
     in_range = range == nil or Ruler.distance(ruler, from, aim) <= range
 
@@ -1641,21 +1641,21 @@ defmodule IsoTown.Iso do
             ]
 
           block ->
-            storeys(block, sides, {sx, sy}, geometry)
+            stories(block, sides, {sx, sy}, geometry)
         end
 
       %{depth: rx + ry + 1, stamps: stamps}
     end
   end
 
-  defp storeys(%{material: material, storeys: storeys, door: door}, sides, {sx, sy}, geometry) do
+  defp stories(%{material: material, stories: stories, door: door}, sides, {sx, sy}, geometry) do
     faces = Art.material(material)
 
-    for storey <- 0..(storeys - 1)//1 do
-      left = face(faces, storey, sides.left == door)
-      right = face(faces, storey, sides.right == door)
+    for story <- 0..(stories - 1)//1 do
+      left = face(faces, story, sides.left == door)
+      right = face(faces, story, sides.right == door)
       stamp = Art.stamp({:cube, faces.roof, left, right, geometry.tilt}, geometry.shrink)
-      {stamp, round(sx), round(sy - (storey + 1) * geometry.block_h)}
+      {stamp, round(sx), round(sy - (story + 1) * geometry.block_h)}
     end
   end
 
@@ -1846,7 +1846,7 @@ defmodule IsoTown.Raycast do
     level = Art.fog_level(distance, @max_distance)
     ground = if block.door == face, do: faces.door, else: faces.ground
 
-    {:wall, distance, context.horizon - (block.storeys - @eye) * scale,
+    {:wall, distance, context.horizon - (block.stories - @eye) * scale,
      context.horizon + @eye * scale, Art.shaded_texture(ground, level, side),
      Art.shaded_texture(faces.upper, level, side), fraction |> Kernel.*(16) |> trunc() |> min(15),
      distance / context.vertical}
@@ -1923,9 +1923,9 @@ defmodule IsoTown.Raycast do
 
   defp span_pixel({:wall, _distance, _top, _bottom, ground, upper, u, factor}, yc, horizon) do
     z = @eye + (horizon - yc) * factor
-    storey = trunc(z)
-    row = 15 - min(15, trunc((z - storey) * 16))
-    texture = if storey == 0, do: ground, else: upper
+    story = trunc(z)
+    row = 15 - min(15, trunc((z - story) * 16))
+    texture = if story == 0, do: ground, else: upper
     binary_part(texture, (row * 16 + u) * 4, 4)
   end
 
@@ -2315,7 +2315,7 @@ defmodule IsoTown do
   defp follow_path(%{route: []} = state), do: state
 
   defp follow_path(%{route: [next | rest], player: player} = state) do
-    {tx, ty} = Path.centre(next)
+    {tx, ty} = Path.center(next)
     dx = tx - player.x
     dy = ty - player.y
     distance = :math.sqrt(dx * dx + dy * dy)

@@ -2,9 +2,9 @@ defmodule Drafter.Widget.Button do
   @moduledoc """
   A clickable button widget that triggers a callback when pressed or activated via keyboard.
 
-  The button renders with a 3-line layout: a top border highlight, a centred label, and a
+  The button renders with a 3-line layout: a top border highlight, a centered label, and a
   bottom shadow. Visual state changes (hover, active, focused, disabled) are reflected
-  through colour adjustments.
+  through color adjustments.
 
   ## Component tag
 
@@ -153,7 +153,7 @@ defmodule Drafter.Widget.Button do
   Draws the button into `rect`.
 
   Accepts either a `t:t/0` or a raw props map, which is mounted first. Produces one
-  strip when `:compact` is set and three otherwise, then centres those rows
+  strip when `:compact` is set and three otherwise, then centers those rows
   vertically in `rect.height`, truncating from the bottom when the rect is shorter.
   A label wider than `rect.width` is cut, not wrapped.
   """
@@ -441,7 +441,7 @@ defmodule Drafter.Widget.Button do
 
   `text` is the positional argument. The variant is read from `:variant`, falling
   back to `:type` and then `:default`, and is emitted as `:button_type`. `:class` is
-  normalised into `:classes`. `:on_click` is wrapped by
+  normalized into `:classes`. `:on_click` is wrapped by
   `Drafter.Widget.Callback.wrap_0/1`, and is forced to `nil` when `disabled: true`.
 
       iex> props = Drafter.Widget.Button.from_component_opts("Go", type: :success, on_click: :go)

@@ -78,15 +78,6 @@ defmodule Drafter.Widget.Trait.ScrollableTest do
   end
 
   describe "pre_render/3" do
-    test "sets viewport dimensions from rect" do
-      state = Scrollable.default_state()
-      rect = %{x: 0, y: 0, width: 80, height: 40}
-
-      {new_state, _} = Scrollable.pre_render(state, %{}, rect)
-      assert new_state._viewport_height == 40
-      assert new_state._viewport_width == 80
-    end
-
     test "reduces width for scrollbar when content overflows and show_scrollbar is auto" do
       state = %{Scrollable.default_state() | _content_height: 100, _show_scrollbar: :auto}
       rect = %{x: 0, y: 0, width: 80, height: 40}

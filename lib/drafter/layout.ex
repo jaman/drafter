@@ -64,7 +64,7 @@ defmodule Drafter.Layout do
   given, is the columns the component gets: columns, scrollables, boxes, cards and
   a collapsible's content pass it on to their children, less their borders and
   padding, and a widget implementing `c:Drafter.Widget.height_for_width/3` answers
-  for that width. Anything unrecognised is `1`.
+  for that width. Anything unrecognized is `1`.
   """
   @spec get_preferred_height(component(), hierarchy() | nil, pos_integer() | nil) ::
           pos_integer() | :auto
@@ -374,7 +374,7 @@ defmodule Drafter.Layout do
       `children`. Default: `[]`. When no entry carries `:width` or `:flex`, the rect
       is divided evenly and `:gap` applies; otherwise those per-child options drive
       the widths and `:gap` is not used.
-    * `:gap` - blank columns between children. Default: `0`. Honoured only on the
+    * `:gap` - blank columns between children. Default: `0`. Honored only on the
       even-division path described above.
 
   """
@@ -528,7 +528,7 @@ defmodule Drafter.Layout do
   defer to the component's own preferred size.
 
   Returns a cell count for integers and percentages. `nil`, `:auto`, `{:fr, n}`
-  and any unrecognised value return `fallback`.
+  and any unrecognized value return `fallback`.
 
   ## Examples
 
@@ -603,7 +603,7 @@ defmodule Drafter.Layout do
   Shares the shorthand forms of `get_padding/1`: a single value applies to all
   sides, a pair is vertical then horizontal.
 
-  Returns `{0, 0, 0, 0}` when `:margin` is absent or unrecognised.
+  Returns `{0, 0, 0, 0}` when `:margin` is absent or unrecognized.
 
   ## Examples
 
@@ -625,7 +625,7 @@ defmodule Drafter.Layout do
 
   A single integer applies to all four sides, a `{vertical, horizontal}` pair to two
   each, and a full four-tuple is taken as written. Returns `{0, 0, 0, 0}` when
-  `:padding` is absent or unrecognised.
+  `:padding` is absent or unrecognized.
 
   ## Examples
 

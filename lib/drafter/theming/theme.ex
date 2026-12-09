@@ -46,10 +46,10 @@ defmodule Drafter.Theme do
   @type rgb :: {non_neg_integer(), non_neg_integer(), non_neg_integer()}
 
   @doc """
-  A desaturated version of an `{r, g, b}` colour.
+  A desaturated version of an `{r, g, b}` color.
 
   Each channel is moved halfway towards the mean of the three, which keeps the
-  colour's brightness and halves its saturation. A grey stays exactly as it was.
+  color's brightness and halves its saturation. A gray stays exactly as it was.
 
   `nil` passes through as `nil`, and any other term is returned unchanged.
 
@@ -118,7 +118,7 @@ defmodule Drafter.Theme do
         }
 
   @doc """
-  The syntax-highlighting palette derived from a theme's semantic colours.
+  The syntax-highlighting palette derived from a theme's semantic colors.
 
   Keys: `:keyword`, `:keyword_builtin`, `:type`, `:function`, `:function_builtin`,
   `:variable`, `:string`, `:string_special`, `:number`, `:operator`, `:comment` and
@@ -873,13 +873,13 @@ defmodule Drafter.Theme do
   end
 
   @doc """
-  Look a colour up on a theme by slot name.
+  Look a color up on a theme by slot name.
 
   `{:syntax, key}` reads the theme's syntax map. A plain atom reads the struct field
   of that name and, when that field is `nil`, falls back to the theme's `:cursor`
   map — so `:block_cursor` and friends resolve without naming the map. Returns `nil`
   when neither carries the name. Any struct field is reachable this way, including
-  the non-colour `:name` and `:dark`.
+  the non-color `:name` and `:dark`.
 
   ## Examples
 

@@ -35,14 +35,14 @@ defmodule Drafter.Widget.Box do
     * `:content_style` — map of style overrides for the interior fill
     * `:classes` — list of theme class atoms
     * `:highlight_focus` — `t:boolean/0`, draw the border and title in the theme's
-      primary colour while a widget inside the box has keyboard focus (default
+      primary color while a widget inside the box has keyboard focus (default
       `false`). The widget hierarchy keeps the box's `:focus_within` flag current
       as focus moves
     * `:surface` — `%{from: rgb, to: rgb}` or `nil` (default). The interior is
       filled with `to`, and every cell drawn by a widget inside the box whose
       background is `from` (or unset) is drawn on `to` instead. The `box/2`
       element sets `from` to the theme's background, so children drawn on the
-      theme background sit on the box's colour. The nearest box with a surface
+      theme background sit on the box's color. The nearest box with a surface
       decides
 
   `:classes` is read by `mount/1` only; the `{:box, children, opts}` element does
@@ -79,7 +79,7 @@ defmodule Drafter.Widget.Box do
           surface: surface() | nil
         }
 
-  @typedoc "The colour a box's descendants draw on in place of `from`."
+  @typedoc "The color a box's descendants draw on in place of `from`."
   @type surface :: %{from: Drafter.Theme.rgb(), to: Drafter.Theme.rgb()}
 
   @border_chars %{

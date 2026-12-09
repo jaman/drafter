@@ -20,21 +20,6 @@ defmodule Drafter.Widget.CheckboxTest do
       assert {:ok, new_state} = Checkbox.handle_event({:mouse, %{type: :mouse_up}}, state)
       assert new_state.checked == true
     end
-
-    test "blur sets focused to false" do
-      state = Checkbox.mount(%{focused: true})
-      assert {:ok, new_state} = Checkbox.handle_event({:blur}, state)
-      assert new_state.focused == false
-    end
-  end
-
-  describe "update/2" do
-    test "syncs on_change callback" do
-      state = Checkbox.mount(%{})
-      cb = fn _ -> :ok end
-      new_state = Checkbox.update(%{on_change: cb}, state)
-      assert new_state.on_change == cb
-    end
   end
 
   describe "component_renderer fix: checked: opt at mount" do

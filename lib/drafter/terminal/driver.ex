@@ -29,7 +29,8 @@ defmodule Drafter.Terminal.Driver do
   Terminal size is read by `TIOCGWINSZ`, falling back to Erlang's IO dimensions and
   then to `tput`; `80` by `24` if all of them fail. Setting `DRAFTER_TPUT_SIZE` to a
   non-empty value forces the `tput` path. On Windows the size comes from PowerShell,
-  and `80` by `24` if that fails.
+  and `80` by `24` if that fails. A `:terminal_size` function given to `start_link/1`
+  is called instead of all of these.
   """
 
   use GenServer
@@ -60,6 +61,7 @@ defmodule Drafter.Terminal.Driver do
     alt_screen: false,
     raw_mode: false,
     size: {80, 24},
+    terminal_size: nil,
     probing: false,
     probe_replies: "",
     probe_result: :unprobed,
@@ -84,7 +86,8 @@ defmodule Drafter.Terminal.Driver do
           pixel_mouse: PixelMouse.t(),
           alt_screen: boolean(),
           raw_mode: boolean(),
-          size: {pos_integer(), pos_integer()}
+          size: {pos_integer(), pos_integer()},
+          terminal_size: (-> {pos_integer(), pos_integer()})
         }
 
   @typedoc """
@@ -106,6 +109,9 @@ defmodule Drafter.Terminal.Driver do
 
     * `:event_manager` — process name or pid decoded events are cast to, default
       `Drafter.Event.Manager`
+    * `:terminal_size` — a function returning the terminal's `{columns, rows}`,
+      called at start, by `setup/1`, by `refresh_size/0` and on every resize; the
+      default reads the controlling terminal as described in the module doc
 
   The terminal is measured here but not altered; `setup/1` does that.
   """
@@ -283,6 +289,7 @@ defmodule Drafter.Terminal.Driver do
   @impl GenServer
   def init(opts) do
     event_manager = Keyword.get(opts, :event_manager, Event.Manager)
+    terminal_size = Keyword.get(opts, :terminal_size, &detect_terminal_size/0)
 
     state = %__MODULE__{
       shell_pid: nil,
@@ -291,7 +298,8 @@ defmodule Drafter.Terminal.Driver do
       mouse_enabled: false,
       alt_screen: false,
       raw_mode: false,
-      size: detect_terminal_size()
+      size: terminal_size.(),
+      terminal_size: terminal_size
     }
 
     Process.put(:event_manager, event_manager)
@@ -320,7 +328,7 @@ defmodule Drafter.Terminal.Driver do
   end
 
   def handle_call(:refresh_size, _from, state) do
-    size = detect_terminal_size()
+    size = state.terminal_size.()
     {:reply, size, %{state | size: size}}
   end
 
@@ -439,7 +447,7 @@ defmodule Drafter.Terminal.Driver do
   end
 
   def handle_info({:signal, :winch}, state) do
-    new_size = detect_terminal_size()
+    new_size = state.terminal_size.()
     event_manager = Process.get(:event_manager)
     GenServer.cast(event_manager, {:event, {:resize, new_size}})
     write_synchronously(PixelMouse.resized(state.pixel_mouse))
@@ -466,7 +474,7 @@ defmodule Drafter.Terminal.Driver do
     case enter_terminal_mode() do
       {:ok, terminal_mode} ->
         maybe_stop_stdin_reader(state.stdin_reader_pid)
-        setup_signal_handling()
+        setup_signal_handling(state.terminal_size)
         setup_exit_handler()
 
         write_synchronously([
@@ -490,7 +498,7 @@ defmodule Drafter.Terminal.Driver do
             pixel_mouse: pixel_mouse,
             queries: keyboard_query(key_release) ++ cell_size_query(cell_size?),
             buffer: InputBuffer.new(key_release: key_release),
-            size: detect_terminal_size()
+            size: state.terminal_size.()
         }
 
         {:ok, new_state}
@@ -712,16 +720,16 @@ defmodule Drafter.Terminal.Driver do
     end
   end
 
-  defp setup_signal_handling do
+  defp setup_signal_handling(terminal_size) do
     case :os.type() do
-      {:unix, _} -> if watch_sigwinch() == :ok, do: :ok, else: start_size_poll()
-      {:win32, _} -> start_size_poll()
+      {:unix, _} -> if watch_sigwinch() == :ok, do: :ok, else: start_size_poll(terminal_size)
+      {:win32, _} -> start_size_poll(terminal_size)
       _ -> :ok
     end
   end
 
-  defp start_size_poll do
-    spawn_link(fn -> poll_terminal_size() end)
+  defp start_size_poll(terminal_size) do
+    spawn_link(fn -> poll_terminal_size(terminal_size) end)
     :ok
   end
 
@@ -742,20 +750,19 @@ defmodule Drafter.Terminal.Driver do
     _, _ -> :error
   end
 
-  defp poll_terminal_size do
-    initial_size = detect_terminal_size()
-    poll_size_loop(initial_size)
+  defp poll_terminal_size(terminal_size) do
+    poll_size_loop(terminal_size, terminal_size.())
   end
 
-  defp poll_size_loop(last_size) do
+  defp poll_size_loop(terminal_size, last_size) do
     :timer.sleep(500)
-    current_size = detect_terminal_size()
+    current_size = terminal_size.()
 
     if current_size != last_size do
       send(__MODULE__, {:signal, :winch})
-      poll_size_loop(current_size)
+      poll_size_loop(terminal_size, current_size)
     else
-      poll_size_loop(last_size)
+      poll_size_loop(terminal_size, last_size)
     end
   end
 

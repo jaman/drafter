@@ -91,7 +91,7 @@ mix run -e "Drafter.run(MyApp)"
 
 ### Application Structure
 
-Every TUI application implements the `Drafter.App` behaviour. `mount/1` and `render/1`
+Every TUI application implements the `Drafter.App` behavior. `mount/1` and `render/1`
 are required; everything else is optional.
 
 ```elixir
@@ -182,7 +182,7 @@ Drafter.run(MyApp, props: %{user_id: 7}, refresh_rate: "60fps", log: "/tmp/app.l
 Returns `:ok` when the app stopped with `{:stop, :normal}` or the global `Ctrl+Q`,
 and `{:error, reason}` otherwise. Called from inside an app that is already running,
 `run/2` pushes a nested session instead of starting a second terminal, always returns
-`:ok`, and honours only `:props` and `:refresh_rate`.
+`:ok`, and honors only `:props` and `:refresh_rate`.
 
 ### The two `handle_event` arities
 
@@ -223,10 +223,10 @@ from `render/1`.
 - `pie_chart(data, opts)` - Pie chart
 - `progress_bar(opts)` - Progress indication
 - `gauge(opts)` - Dial-style value readout
-- `meter(opts)` - Labelled value bar
+- `meter(opts)` - Labeled value bar
 - `loading_indicator(opts)` - Animated spinner
 - `rule(opts)` - Horizontal/vertical dividers
-- `placeholder(opts)` - Labelled block that fills its space
+- `placeholder(opts)` - Labeled block that fills its space
 - `static(content, opts)` - Pre-rendered content, drawn as given
 - `pretty(data, opts)` - Inspect-style rendering of a term
 - `log(opts)` / `rich_log(opts)` - Append-only log views
@@ -322,7 +322,7 @@ end
 - `{:pop, result}` - Pop current screen
 
 Any other term returned from `handle_event/3` is offered to the handlers registered
-with `Drafter.ActionRegistry`; an unrecognised term leaves the state unchanged. Any
+with `Drafter.ActionRegistry`; an unrecognized term leaves the state unchanged. Any
 other term returned from `handle_event/2` raises `FunctionClauseError` in the loop.
 
 ### Game controllers
@@ -359,12 +359,12 @@ machine. Without the package a note is printed and no events arrive.
 
 By default, return values from `handle_event/3` are handled by Drafter's built-in
 dispatcher. You can extend this system without modifying any framework code by
-implementing the `Drafter.ActionHandler` behaviour.
+implementing the `Drafter.ActionHandler` behavior.
 
 This is the right approach for third-party widgets or plugins that introduce new
 action shapes — no changes to the base library required.
 
-**1. Implement the behaviour:**
+**1. Implement the behavior:**
 
 ```elixir
 defmodule MyApp.DrawerHandler do
@@ -720,7 +720,7 @@ send and the assertion after it need no sleep between them.
   126. Plain letters arrive from a real terminal as `{:key, key}`, so use
   `send_key/3` for those
 - `send_click(ctx, x, y)` - a left-button `mouse_up` at a zero-based cell
-- `send_click(ctx, widget_id)` - a left-button `mouse_up` at the centre of that
+- `send_click(ctx, widget_id)` - a left-button `mouse_up` at the center of that
   widget's current rect. An id not in the hierarchy is ignored
 - `send_mouse(ctx, event)` - a raw mouse event map: `%{type: :mouse_down | :mouse_up
   | :drag, button: button, x: x, y: y}`, `%{type: :move, x: x, y: y}`, or
@@ -949,7 +949,7 @@ elixir examples/spark/34_breakpoints.exs
 - [Writing Widgets & Libraries](guides/writing_widgets.md) - build a custom widget and package it for reuse
 - [Remote TUI](guides/remote_tui.md) - serve an app over SSH or Telnet
 - [Command-Line Prompts](guides/prompts.md) - questions, menus, completion and progress lines without a full-screen app
-- [Large Text](guides/large_text.md) - the `digits` font catalogue, how the fonts are built, and how to choose between them
+- [Large Text](guides/large_text.md) - the `digits` font catalog, how the fonts are built, and how to choose between them
 - [Design Notes](guides/design_notes.md) - for contributors: why the internals are built the way they are
 
 ## Keyboard Shortcuts

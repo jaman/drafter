@@ -119,7 +119,7 @@ defmodule Drafter.Event.Object do
   @doc """
   Mark the event's default action as prevented.
 
-  Does not stop the event travelling; handlers further along still see it and can
+  Does not stop the event traveling; handlers further along still see it and can
   read `:default_prevented`.
 
   ## Examples
@@ -136,7 +136,7 @@ defmodule Drafter.Event.Object do
   end
 
   @doc """
-  Stop the event travelling to the next widget in the dispatch path.
+  Stop the event traveling to the next widget in the dispatch path.
 
   Handlers already reached on the current widget are unaffected, and
   `:immediate_propagation_stopped` stays `false`.
@@ -154,7 +154,7 @@ defmodule Drafter.Event.Object do
   end
 
   @doc """
-  Stop the event travelling further, including to other handlers on the current widget.
+  Stop the event traveling further, including to other handlers on the current widget.
 
   Sets both `:immediate_propagation_stopped` and `:propagation_stopped`.
 
@@ -174,7 +174,7 @@ defmodule Drafter.Event.Object do
   @doc """
   Wrap an event tuple in an event object.
 
-  Recognised tuples are the ones listed in `Drafter.Event`; a bare atom becomes an
+  Recognized tuples are the ones listed in `Drafter.Event`; a bare atom becomes an
   event of that type with `nil` data, any other two-element tuple becomes an event
   whose type is its first element, and anything else becomes `:custom` carrying the
   whole term. `{:key, key, modifiers}` is folded into `%{key: key, modifiers: mods}`
@@ -309,7 +309,7 @@ defmodule Drafter.Event.Object do
   @doc """
   Unwrap an event object back to the event tuple form.
 
-  The inverse of `from_tuple/1` for every tuple it recognises. Phase, target and
+  The inverse of `from_tuple/1` for every tuple it recognizes. Phase, target and
   propagation flags are dropped, so a caller that needs them must read them from
   the object before converting.
 

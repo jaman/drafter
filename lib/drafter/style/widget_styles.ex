@@ -2,7 +2,7 @@ defmodule Drafter.Style.WidgetStyles do
   @moduledoc """
   The built-in stylesheet every app starts from.
 
-  One rule set per widget kind, written against theme colour tokens such as
+  One rule set per widget kind, written against theme color tokens such as
   `:primary` and `:text_muted` rather than RGB values, so the same rules follow
   whichever theme is current. `Drafter.Style.Computed` resolves the tokens at
   render time.

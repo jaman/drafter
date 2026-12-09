@@ -30,7 +30,7 @@ defmodule Drafter.WidgetHierarchy.EventRouter do
 
   A widget backed by a process is asked through the widget's process; one without a
   process has its module's `handle_event/2` called directly, and the result is
-  normalised by `Drafter.EventResult.parse/2`.
+  normalized by `Drafter.EventResult.parse/2`.
   """
 
   alias Drafter.Event
@@ -58,7 +58,7 @@ defmodule Drafter.WidgetHierarchy.EventRouter do
   `Tab` and `Shift+Tab`, in both their `:tab` and `?\\t` spellings, cycle focus
   forwards and backwards unless the focused widget traps focus. Arrow keys are
   offered to directional navigation, which falls back to the focused widget when no
-  neighbour is found. Returns `{hierarchy, actions}`.
+  neighbor is found. Returns `{hierarchy, actions}`.
   """
   def handle_key_event(hierarchy, {:key, :tab} = event) do
     if focused_widget_traps_tab?(hierarchy),
@@ -329,7 +329,7 @@ defmodule Drafter.WidgetHierarchy.EventRouter do
 
   A widget with a process is asked through the widget's process, which owns its
   state; the cached copy in the hierarchy is returned unchanged. A widget without
-  one has its module's `handle_event/2` called and the return normalised by
+  one has its module's `handle_event/2` called and the return normalized by
   `Drafter.EventResult.parse/2`.
 
   Returns `{new_state, actions, :stop | :bubble}`, or `:not_handled` when the widget
@@ -391,7 +391,7 @@ defmodule Drafter.WidgetHierarchy.EventRouter do
   end
 
   @doc """
-  Normalise what a `handle_event_capture/2` returned.
+  Normalize what a `handle_event_capture/2` returned.
 
   Accepted returns and their results:
 

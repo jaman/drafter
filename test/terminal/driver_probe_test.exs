@@ -13,7 +13,7 @@ defmodule Drafter.Terminal.DriverProbeTest do
   alias Drafter.Terminal.Driver
 
   setup do
-    case Driver.start_link() do
+    case Driver.start_link(terminal_size: fn -> {80, 24} end) do
       {:ok, pid} -> on_exit(fn -> stop_quietly(pid) end)
       {:error, {:already_started, _pid}} -> :ok
     end

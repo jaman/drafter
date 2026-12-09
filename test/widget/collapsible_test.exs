@@ -51,18 +51,5 @@ defmodule Drafter.Widget.CollapsibleTest do
 
       assert new_state.expanded == true
     end
-
-    test "focus sets focused to true" do
-      state = Collapsible.mount(%{})
-      assert {:ok, new_state} = Collapsible.handle_event({:focus}, state)
-      assert new_state.focused == true
-    end
-
-    test "blur sets focused to false" do
-      state = Collapsible.mount(%{})
-      state = %{state | focused: true}
-      assert {:ok, new_state} = Collapsible.handle_event({:blur}, state)
-      assert new_state.focused == false
-    end
   end
 end

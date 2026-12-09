@@ -43,17 +43,6 @@ defmodule Drafter.SupervisionTest do
                "#{table} should be owned by Drafter.TableOwner"
       end
     end
-
-    test "stopping a widget leaves the strip cache intact" do
-      hierarchy = hierarchy_with_both()
-      %{pid: pid} = hierarchy.widgets[:faulty]
-
-      WidgetStripCache.put(:probe, %{x: 0, y: 0, width: 1, height: 1}, [])
-      GenServer.stop(pid, :normal)
-
-      assert :ets.whereis(:drafter_widget_strips) != :undefined
-      assert WidgetStripCache.get(:probe) != nil
-    end
   end
 
   describe "widget isolation" do

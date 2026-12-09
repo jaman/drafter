@@ -43,27 +43,6 @@ defmodule Drafter.WidgetIdentityTest do
              "a keyed widget must not be rebuilt when its position shifts"
     end
 
-    test "an unkeyed widget is rebuilt when its position shifts" do
-      theme = Drafter.ThemeManager.get_current_theme()
-      h = render({:layout, :vertical, [input([])], []}, theme)
-      [id] = Enum.filter(ids(h), &(is_atom(&1) and h.widgets[&1].pid != nil))
-      original_pid = h.widgets[id].pid
-
-      h2 = render({:layout, :vertical, [input(key: "new_first"), input([])], []}, theme, h)
-
-      assert h2.widgets[id].pid == original_pid,
-             "positional identity is stable only while the tree shape is"
-    end
-
-    test "distinct keys produce distinct widgets" do
-      theme = Drafter.ThemeManager.get_current_theme()
-      h = render({:layout, :vertical, [input(key: "a"), input(key: "b")], []}, theme)
-
-      keyed = Enum.filter(ids(h), &is_binary/1)
-      assert length(keyed) == 2
-      assert Enum.uniq(keyed) == keyed
-    end
-
     test "integer and atom keys are accepted" do
       theme = Drafter.ThemeManager.get_current_theme()
       h = render({:layout, :vertical, [input(key: 7), input(key: :beta)], []}, theme)

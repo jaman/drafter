@@ -1,10 +1,10 @@
 defmodule Drafter.Draw.StripAnsiTest do
   @moduledoc """
-  Serialising a row to ANSI.
+  Serializing a row to ANSI.
 
   A row is emitted as one stream, so style codes carry across segments: a segment
   matching the one before it needs no codes at all, and one that only changes
-  colour need not restate the rest. Charts produce rows of single-cell segments,
+  color need not restate the rest. Charts produce rows of single-cell segments,
   where restating everything per cell dominates the bytes written per frame.
   """
 

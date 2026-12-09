@@ -146,7 +146,7 @@ defmodule Drafter.ScrollMath do
 
   `offset` counts rows back from the bottom, so `0` is the newest `viewport_size`
   rows. Content shorter than the viewport gives the whole of it. This is the form
-  a widget rendering virtual rows wants: it never materialises the rows outside
+  a widget rendering virtual rows wants: it never materializes the rows outside
   the window.
 
   ## Examples

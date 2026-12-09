@@ -11,7 +11,7 @@ defmodule Drafter.Style.Selector do
   - `:id` — written `#name`
   - `:classes` — written `.name`, repeatable. Every class in the selector must be
     present on the widget; the widget may carry others.
-  - `:pseudo_classes` — written `:name`. Recognised names are `:hover`, `:focus`,
+  - `:pseudo_classes` — written `:name`. Recognized names are `:hover`, `:focus`,
     `:active`, `:disabled`, `:checked`, `:selected`, `:expanded` and `:collapsed`;
     any other `:name` is dropped during parsing rather than reported.
   - `:part` — written `::name`, naming a sub-region of a widget such as
@@ -109,7 +109,7 @@ defmodule Drafter.Style.Selector do
     * `:pseudo_classes` — list of `t:pseudo_class/0`, default `[]`
     * `:part` — atom, default `nil`
 
-  Nothing is validated: an unrecognised pseudo-class is stored as given and then
+  Nothing is validated: an unrecognized pseudo-class is stored as given and then
   never matches.
 
   ## Examples
@@ -140,7 +140,7 @@ defmodule Drafter.Style.Selector do
   each extracted independently, so `"button:focus::border"` and
   `"button::border:focus"` parse alike.
 
-  Unrecognised pseudo-class names are dropped, and an unrecognised part name
+  Unrecognized pseudo-class names are dropped, and an unrecognized part name
   becomes `nil`, which drops the part constraint rather than failing the match.
 
   ## Examples

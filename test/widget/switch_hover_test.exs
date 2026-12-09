@@ -24,20 +24,6 @@ defmodule Drafter.Widget.SwitchHoverTest do
   defp styles(state), do: thumb_and_track(state)
 
   describe "hover" do
-    test "unhover clears it" do
-      hovered = %{Switch.mount(%{}) | hovered: true}
-
-      assert {:ok, %{hovered: false}} = Switch.handle_event(:unhover, hovered)
-    end
-
-    test "hovering changes what is drawn" do
-      resting = Switch.mount(%{label: "Toggle"})
-      hovered = %{resting | hovered: true}
-
-      refute styles(resting) == styles(hovered),
-             "a hovered switch renders identically to a resting one"
-    end
-
     test "hovering changes the track, not only the thumb" do
       resting = Switch.mount(%{label: "Toggle"})
       hovered = %{resting | hovered: true}

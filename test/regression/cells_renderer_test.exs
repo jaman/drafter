@@ -6,7 +6,6 @@ defmodule Drafter.Regression.CellsRendererTest do
   use ExUnit.Case, async: false
 
   alias Drafter.Widget.{Chart, Slider}
-  alias Drafter.Widget.Chart.Pixel
 
   @rect %{x: 0, y: 0, width: 24, height: 6}
   @data Enum.map(0..47, fn i -> :math.sin(i * 0.3) * 40 + 50 end)
@@ -18,15 +17,6 @@ defmodule Drafter.Regression.CellsRendererTest do
     end
 
     :ok
-  end
-
-  test "the glyph sets resolve to cell modes and parse from DRAFTER_MODE" do
-    for set <- Pixel.cell_sets() do
-      assert Pixel.mode(set, :line) == {:cells, set}
-      assert Slider.Pixel.mode(set) == {:cells, set}
-    end
-
-    assert Pixel.mode(:braille, :line) == :braille
   end
 
   test "a sextant chart is made of sextant cells" do

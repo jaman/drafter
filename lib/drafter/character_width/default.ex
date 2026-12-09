@@ -5,7 +5,7 @@ defmodule Drafter.CharacterWidth.Default do
   Drafter's own width tables, and the default `Drafter.CharacterWidth`.
 
   Used when no other implementation is configured. Call `Drafter.CharacterWidth`
-  rather than this module directly, so a configured implementation is honoured.
+  rather than this module directly, so a configured implementation is honored.
 
   Width comes from Unicode East Asian Width (UAX #11 `W` and `F` are two
   columns), Emoji Presentation (UTS #51), and the general categories that occupy

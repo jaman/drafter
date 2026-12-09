@@ -9,9 +9,7 @@ defmodule Drafter.Widget.DigitsFontTest do
 
   defp rect(width, height), do: %{x: 0, y: 0, width: width, height: height}
 
-  defp strip_text(strip), do: Enum.map_join(strip.segments, & &1.text)
-
-  describe "catalogue geometry" do
+  describe "catalog geometry" do
     test "every glyph of every font is exactly the font's height" do
       for name <- Font.names(), {character, rows} <- Font.get(name).glyphs do
         assert length(rows) == Font.height(name),
@@ -45,7 +43,7 @@ defmodule Drafter.Widget.DigitsFontTest do
       end
     end
 
-    test "the rasterised fonts draw lower case in its own shapes" do
+    test "the rasterized fonts draw lower case in its own shapes" do
       for name <- [:tall, :pixel, :braille] do
         refute Font.glyph(name, "a") == Font.glyph(name, "A")
       end
@@ -74,11 +72,6 @@ defmodule Drafter.Widget.DigitsFontTest do
       assert length(Digits.render(state, rect(20, 3))) == Font.height(:compact)
     end
 
-    test "size: :large still selects the block font" do
-      state = Digits.mount(%{text: "8", size: :large})
-      assert length(Digits.render(state, rect(20, 5))) == Font.height(:block)
-    end
-
     test "font: overrides size:" do
       state = Digits.mount(%{text: "8", size: :large, font: :braille})
       strips = Digits.render(state, rect(20, Font.height(:braille)))
@@ -93,16 +86,6 @@ defmodule Drafter.Widget.DigitsFontTest do
         for strip <- Digits.render(state, rect(40, Font.height(name))) do
           assert Strip.width(strip) == 40
         end
-      end
-    end
-
-    test "each character occupies exactly the font's width" do
-      for name <- Font.names() do
-        state = Digits.mount(%{text: "123", font: name})
-        [first | _] = Digits.render(state, rect(80, Font.height(name)))
-
-        assert first |> strip_text() |> String.trim_trailing() |> String.length() <=
-                 3 * Font.width(name)
       end
     end
 

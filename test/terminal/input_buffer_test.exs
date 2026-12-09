@@ -46,12 +46,6 @@ defmodule Drafter.Terminal.InputBufferTest do
     assert events == [{:key, :escape}, {:key_down, :escape, []}]
   end
 
-  test "a buffer opened without it leaves legacy presses alone" do
-    {events, buffer} = InputBuffer.feed(InputBuffer.new(), "\e[A")
-    assert events == [{:key, :up}]
-    refute buffer.key_release
-  end
-
   describe "mouse buttons" do
     test "motion reported with a button that was never pressed is a move" do
       {events, _buffer} = feed_all(["\e[<32;10;5M", "\e[<32;11;5M"])

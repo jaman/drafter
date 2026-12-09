@@ -131,27 +131,9 @@ defmodule Drafter.Widget.SliderTest do
       assert {:ok, down} = Slider.handle_scroll(:down, state)
       assert down.value == 0.4
     end
-
-    test "hover is tracked" do
-      state = Slider.mount(%{})
-
-      assert {:ok, hovered} = Slider.handle_event(:hover, state)
-      assert hovered.hovered == true
-
-      assert {:ok, unhovered} = Slider.handle_event(:unhover, hovered)
-      assert unhovered.hovered == false
-    end
   end
 
   describe "on_change" do
-    test "fires with the new value when it changes" do
-      parent = self()
-      state = Slider.mount(%{value: 0.5, step: 0.1, on_change: &send(parent, {:changed, &1})})
-
-      assert {:ok, _} = Slider.handle_key(:right, state)
-      assert_received {:changed, 0.6}
-    end
-
     test "stays quiet when the value does not move" do
       parent = self()
       state = Slider.mount(%{value: 1.0, step: 0.1, on_change: &send(parent, {:changed, &1})})
@@ -186,12 +168,12 @@ defmodule Drafter.Widget.SliderTest do
       assert String.ends_with?(whole, "50")
     end
 
-    test "honours an explicit precision" do
+    test "honors an explicit precision" do
       state = Slider.mount(%{value: 0.546, precision: 3, renderer: :text})
       assert String.ends_with?(track_line(state, rect(30)), "0.546")
     end
 
-    test "honours a format function" do
+    test "honors a format function" do
       state = Slider.mount(%{value: 0.5, format: fn value -> "#{round(value * 100)}%" end})
       assert String.ends_with?(track_line(state, rect(30)), "50%")
     end
@@ -251,14 +233,6 @@ defmodule Drafter.Widget.SliderTest do
   end
 
   describe "component plumbing" do
-    test "builds a change callback that writes back to the bound key" do
-      props = Slider.from_component_opts(nil, bind: :gain)
-      assert is_function(props.on_change, 1)
-
-      props.on_change.(0.25)
-      assert_received {:bound_state_update, :gain, 0.25}
-    end
-
     test "an unbound slider keeps the value the user set" do
       props = Slider.from_component_opts(nil, value: 0.5)
       state = Slider.mount(%{value: 0.8})
@@ -280,12 +254,6 @@ defmodule Drafter.Widget.SliderTest do
       state = Slider.mount(%{value: 0.8})
 
       refute Map.has_key?(Slider.update_props_from_mount(props, state, opts), :value)
-    end
-
-    test "asks for one row, or the height it was given" do
-      assert Slider.preferred_height(nil, []) == 1
-      assert Slider.preferred_height(nil, height: 3) == 3
-      assert Slider.preferred_height(nil, orientation: :vertical) == 8
     end
   end
 

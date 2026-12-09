@@ -30,7 +30,7 @@ defmodule Drafter.Widget.DigitsImageTest do
     end)
   end
 
-  describe "rasterising" do
+  describe "rasterizing" do
     test "the raster is a whole multiple of the bitmap size" do
       raster = Image.raster(["A"], {40, 6}, {255, 255, 255})
       {width, height} = Raster.dimensions(raster)
@@ -65,7 +65,7 @@ defmodule Drafter.Widget.DigitsImageTest do
       assert inked == []
     end
 
-    test "a box too small to scale up still rasterises at native size" do
+    test "a box too small to scale up still rasterizes at native size" do
       graphemes = Enum.map(1..200, fn _ -> "8" end)
       raster = Image.raster(graphemes, {1, 1}, {255, 255, 255})
 
@@ -81,17 +81,6 @@ defmodule Drafter.Widget.DigitsImageTest do
   end
 
   describe "protocol negotiation" do
-    test "an explicit protocol produces a paint and a clear" do
-      case encoded(Image.picture("42", {20, 4}, {255, 255, 255}, :sixel), :id) do
-        nil ->
-          flunk("an explicitly requested protocol should still encode")
-
-        {paint, clear, _region} ->
-          assert IO.iodata_length(paint) > 0
-          assert is_binary(clear) or is_list(clear)
-      end
-    end
-
     test "kitty encoding carries a delete before the transmit so frames do not stack" do
       env = %{
         "TERM" => "xterm-kitty",

@@ -338,11 +338,11 @@ defmodule Drafter.Event do
   @doc "Mark an event object as having had its default action prevented."
   defdelegate prevent_default(event_object), to: EventObject
 
-  @doc "Stop an event object travelling to the next widget in the dispatch path."
+  @doc "Stop an event object traveling to the next widget in the dispatch path."
   defdelegate stop_propagation(event_object), to: EventObject
 
   @doc """
-  Stop an event object travelling further.
+  Stop an event object traveling further.
 
   Stronger than `stop_propagation/1`: it also prevents the remaining handlers on the
   current widget from seeing the event.

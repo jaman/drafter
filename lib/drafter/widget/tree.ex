@@ -14,7 +14,7 @@ defmodule Drafter.Widget.Tree do
   Each node in the `:data` list is a map with the following fields:
 
     * `:id` — identifier used to track expansion and selection. Default: eight
-      random bytes, regenerated every time the data is normalised, so a node
+      random bytes, regenerated every time the data is normalized, so a node
       without an explicit `:id` loses its expansion and selection state on the
       next `update/2`.
     * `:label` — display string. Default `"Unnamed"`.
@@ -24,7 +24,7 @@ defmodule Drafter.Widget.Tree do
     * `:metadata` — arbitrary map stored on the node and passed to callbacks.
       Default `%{}`.
 
-  Every other key, `:expanded` among them, is dropped by normalisation. Nodes
+  Every other key, `:expanded` among them, is dropped by normalization. Nodes
   therefore always start collapsed and are expanded from the key bindings alone.
 
   Shorthand formats are also accepted:
@@ -48,7 +48,7 @@ defmodule Drafter.Widget.Tree do
   ## Options
 
     * `:data` - list of root nodes, or a map that is turned into one. Default
-      `[]`. Anything else normalises to `[]`.
+      `[]`. Anything else normalizes to `[]`.
     * `:selection_mode` - `:none | :single | :multiple`. Default `:single`.
     * `:on_select` - atom event name or `([node] -> term())` called with the list
       of selected nodes on selection change. Default `nil`.
@@ -84,7 +84,7 @@ defmodule Drafter.Widget.Tree do
 
   `mount/1` always starts the cursor at `0` with nothing expanded, nothing
   selected and no scroll; none of those can be seeded from props. `update/2`
-  re-normalises `:data` and clamps the cursor into it, but leaves `:expanded_nodes`
+  re-normalizes `:data` and clamps the cursor into it, but leaves `:expanded_nodes`
   and `:selected_nodes` alone. Through the component tree
   `update_props_from_mount/3` always passes `:on_select`, `:on_expand`,
   `:on_node_highlight`, `:selection_mode`, `:show_icons`, `:indent_size` and
@@ -192,7 +192,7 @@ defmodule Drafter.Widget.Tree do
   @doc """
   Builds the widget state from `props`.
 
-  `:data` is normalised into `t:tree_node/0` maps. Because normalisation drops
+  `:data` is normalized into `t:tree_node/0` maps. Because normalization drops
   every key it does not know, an `:expanded` field on an input node is gone by the
   time the expansion set is built, so `:expanded_nodes` always starts empty.
   `:cursor_index`, `:selected_nodes` and `:scroll_offset` likewise always start
@@ -259,7 +259,7 @@ defmodule Drafter.Widget.Tree do
   `state` may be a plain props map, in which case it is passed through `mount/1`
   first. Only children of expanded nodes appear. Rows start at `:scroll_offset`;
   when the flattened list is taller than `rect.height` the last column becomes a
-  scrollbar and the rows are cropped one narrower. Theme colours are merged over
+  scrollbar and the rows are cropped one narrower. Theme colors are merged over
   the state's style maps first.
   """
   @spec render(t() | Drafter.Widget.props(), Drafter.Widget.rect()) :: [Strip.t()]
@@ -344,7 +344,7 @@ defmodule Drafter.Widget.Tree do
   Handles the tree's own events, replacing the dispatch `use Drafter.Widget` would
   otherwise generate.
 
-  Recognised events are the key bindings listed in the module doc — all of which
+  Recognized events are the key bindings listed in the module doc — all of which
   require `:focused` — plus a mouse up, a mouse wheel, `{:focus}` and `{:blur}`,
   which do not. Anything else returns `{:noreply, state}`, and so does a cursor
   move that is already at either end and a collapse or expand that would not change
@@ -416,7 +416,7 @@ defmodule Drafter.Widget.Tree do
   Replaces the state fields named in `props`, keeping the current value for any key
   that is absent.
 
-  `:data` is re-normalised on every call, whether or not `props` carries it, and
+  `:data` is re-normalized on every call, whether or not `props` carries it, and
   the cursor is clamped to the resulting visible row count. `:expanded_nodes`,
   `:selected_nodes` and `:scroll_offset` are left alone, so expansion survives new
   data only for nodes that keep the same explicit `:id`.

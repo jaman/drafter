@@ -40,7 +40,7 @@ defmodule Drafter.Widget.ProgressBar do
       read by `render/2`.
     * `:pulse` - read by `from_component_opts/2` with default `false` and dropped
       by `mount/1`; the state has no such field.
-    * `:class` - theme class atom or list of them, normalised into `:classes` by
+    * `:class` - theme class atom or list of them, normalized into `:classes` by
       `from_component_opts/2` with default `[]` and dropped by `mount/1`.
 
   `update/2` accepts `:progress`, `:max_value`, `:label`, `:show_percentage`,
@@ -395,7 +395,7 @@ defmodule Drafter.Widget.ProgressBar do
 
   The positional argument is ignored. `:width` and `:height` fall back to the width
   and height of `opts[:__rect__]`, itself defaulting to `%{width: 50, height: 1}`.
-  `:class` is normalised into `:classes`. The result also carries `:pulse` and
+  `:class` is normalized into `:classes`. The result also carries `:pulse` and
   `:classes`, which `mount/1` drops.
 
       iex> props = Drafter.Widget.ProgressBar.from_component_opts(nil, progress: 3, max_value: 6)

@@ -93,10 +93,10 @@ defmodule Drafter.PromptTest do
   end
 
   test "typing narrows a filtered list" do
-    colours = ["Red", "Green", "Blue"]
+    colors = ["Red", "Green", "Blue"]
 
     assert {{:ok, "Green"}, _transcript} =
-             Script.run(["gr", :enter], fn -> Prompt.select("Colour", colours, filter: true) end)
+             Script.run(["gr", :enter], fn -> Prompt.select("Color", colors, filter: true) end)
   end
 
   test "search lists what its source returns for the typed text" do

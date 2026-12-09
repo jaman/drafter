@@ -231,7 +231,7 @@ defmodule Drafter.Widget.Link do
   @doc """
   Turns the `{:link, text, opts}` element into a props map for `mount/1`.
 
-  A `nil` positional `text` falls back to `opts[:text]`. `:class` is normalised into
+  A `nil` positional `text` falls back to `opts[:text]`. `:class` is normalized into
   `:classes` and `:__app_module__` becomes `:app_module`.
 
       iex> Drafter.Widget.Link.from_component_opts("Elixir", url: "https://elixir-lang.org")

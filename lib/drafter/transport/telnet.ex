@@ -2,13 +2,14 @@ defmodule Drafter.Transport.Telnet do
   @moduledoc false
 
   alias Drafter.{Compositor, Event, EventHandler, ScreenManager, Session, ThemeManager}
-  alias Drafter.Transport.TelnetDriver
+  alias Drafter.Transport.{GenTCP, TelnetDriver}
 
   @doc """
   Spawn a linked acceptor process listening for telnet clients.
 
-  Always returns `{:ok, pid}`; the listen socket is opened inside the spawned process,
-  so a bind failure kills the acceptor instead of being reported here.
+  Returns `{:ok, pid}` once the acceptor is listening. The listen socket is opened
+  inside the spawned process, so a bind failure kills the acceptor, and the caller
+  through the link, instead of being reported here.
 
   ## Options
 
@@ -16,59 +17,74 @@ defmodule Drafter.Transport.Telnet do
     * `:mode` - `:isolated` or `:shared`. Default: `:isolated`. `:shared` starts (or
       joins) the app's shared-state server.
     * `:mount_props` - map handed to each session's `mount/1`. Default: `%{}`.
+    * `:tcp` - the module implementing `Drafter.Transport.TCP` that listens and
+      carries each connection. Default: `Drafter.Transport.GenTCP`.
 
   Unknown options are carried along and ignored.
   """
   @spec start_link(module(), keyword()) :: {:ok, pid()}
   def start_link(app_module, opts \\ []) do
     port = Keyword.get(opts, :port, 2323)
+    tcp = Keyword.get(opts, :tcp, GenTCP)
     acceptor_opts = [app_module: app_module, server_opts: opts]
-    pid = spawn_link(fn -> accept_loop(port, acceptor_opts) end)
+    listening = {self(), make_ref()}
+    pid = spawn_link(fn -> accept_loop(tcp, port, acceptor_opts, listening) end)
+    await_listening(pid, listening)
     {:ok, pid}
   end
 
-  defp accept_loop(port, opts) do
+  defp await_listening(pid, {_caller, ready}) do
+    monitor = Process.monitor(pid)
+
+    receive do
+      {^ready, :listening} -> Process.demonitor(monitor, [:flush])
+      {:DOWN, ^monitor, :process, ^pid, _reason} -> :ok
+    end
+  end
+
+  defp accept_loop(tcp, port, opts, {caller, ready}) do
     {:ok, listen_socket} =
-      :gen_tcp.listen(port, [
+      tcp.listen(port, [
         :binary,
         {:packet, :raw},
         {:active, false},
         {:reuseaddr, true}
       ])
 
-    do_accept(listen_socket, opts)
+    send(caller, {ready, :listening})
+    do_accept(tcp, listen_socket, opts)
   end
 
-  defp do_accept(listen_socket, opts) do
-    case :gen_tcp.accept(listen_socket) do
+  defp do_accept(tcp, listen_socket, opts) do
+    case tcp.accept(listen_socket) do
       {:ok, client_socket} ->
-        handler = spawn(fn -> await_socket(client_socket, opts) end)
-        :ok = :gen_tcp.controlling_process(client_socket, handler)
+        handler = spawn(fn -> await_socket(tcp, client_socket, opts) end)
+        :ok = tcp.controlling_process(client_socket, handler)
         send(handler, :socket_ready)
-        do_accept(listen_socket, opts)
+        do_accept(tcp, listen_socket, opts)
 
       {:error, :closed} ->
         :ok
     end
   end
 
-  defp await_socket(socket, opts) do
+  defp await_socket(tcp, socket, opts) do
     receive do
-      :socket_ready -> handle_connection(socket, opts)
+      :socket_ready -> handle_connection(tcp, socket, opts)
     after
-      5_000 -> :gen_tcp.close(socket)
+      5_000 -> tcp.close(socket)
     end
   end
 
-  defp handle_connection(socket, opts) do
+  defp handle_connection(tcp, socket, opts) do
     app_module = Keyword.fetch!(opts, :app_module)
     server_opts = Keyword.get(opts, :server_opts, [])
     mode = Keyword.get(server_opts, :mode, :isolated)
     mount_props = Keyword.get(server_opts, :mount_props, %{})
 
-    {:ok, driver_pid} = TelnetDriver.start_link(socket: socket, session: self())
-    :ok = :gen_tcp.controlling_process(socket, driver_pid)
-    :ok = :inet.setopts(socket, [{:active, true}])
+    {:ok, driver_pid} = TelnetDriver.start_link(socket: socket, tcp: tcp, session: self())
+    :ok = tcp.controlling_process(socket, driver_pid)
+    :ok = tcp.setopts(socket, active: true)
 
     session_ctx = start_session_services(driver_pid)
     Event.Manager.subscribe_to(session_ctx.event_manager, self(), :all)

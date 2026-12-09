@@ -1,9 +1,9 @@
 defmodule Drafter.Widget.Header do
   @moduledoc """
-  Renders a single-row application header bar with a centred title and optional live clock.
+  Renders a single-row application header bar with a centered title and optional live clock.
 
   With `:show_clock` set, a recurring 1-second timer is started during `mount/1`
-  and the current local time is rendered at the right edge. The title is centred
+  and the current local time is rendered at the right edge. The title is centered
   in the remaining space. Clock format can be either `:time` (`HH:MM:SS`, default)
   or `:datetime` (`YYYY-MM-DD HH:MM:SS`). The clock is off unless asked for, so a
   header starts no timer of its own.
@@ -19,7 +19,7 @@ defmodule Drafter.Widget.Header do
 
   ## Options
 
-    * `:title` - `t:String.t/0` displayed in the centre of the header. Default `""`.
+    * `:title` - `t:String.t/0` displayed in the center of the header. Default `""`.
       Supplied positionally through the `header/2` element, falling back to
       `opts[:title]` when the positional value is `nil`
     * `:show_clock` - `t:boolean/0`. Default `false`. When true, `mount/1` schedules a
@@ -92,7 +92,7 @@ defmodule Drafter.Widget.Header do
   Draws the header bar into `rect`, returning exactly `rect.height` strips of which
   only the first carries content.
 
-  The clock sits at the right edge and the title is centred in the columns left over
+  The clock sits at the right edge and the title is centered in the columns left over
   after one space of margin on each side. A title longer than that space is cut.
   """
   @spec render(t(), Drafter.Widget.rect()) :: [Strip.t()]

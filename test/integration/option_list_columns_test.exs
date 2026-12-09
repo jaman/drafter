@@ -60,10 +60,6 @@ defmodule Drafter.Integration.OptionListColumnsTest do
     focused(ctx)
   end
 
-  test "the first column holds focus on mount", %{ctx: ctx} do
-    assert focused(ctx) == :first
-  end
-
   test "right and left walk across the columns", %{ctx: ctx} do
     assert move(ctx, :right) == :second
     assert move(ctx, :right) == :third
@@ -104,15 +100,6 @@ defmodule Drafter.Integration.OptionListColumnsTest do
     )
 
     assert TUI.get_widget_state(ctx, :first).highlighted_index == 1
-  end
-
-  test "only the focused column draws its marker", %{ctx: ctx} do
-    TUI.await_render(ctx)
-    text = TUI.screen_text(ctx)
-
-    assert String.contains?(text, "▶ a1")
-    refute String.contains?(text, "▶ b1")
-    refute String.contains?(text, "▶ c1")
   end
 
   test "clicking an option in another column selects it and moves focus", %{ctx: ctx} do

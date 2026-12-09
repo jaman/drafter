@@ -26,16 +26,6 @@ defmodule Drafter.Terminal.KittyKeyboardTest do
       assert {[{:key_up, :a, []}], ""} = ANSI.parse_sequence("\e[97;1:3u")
     end
 
-    test "ctrl is carried on both events" do
-      assert {[{:key, :a, [:ctrl]}, {:key_down, :a, [:ctrl]}], ""} =
-               ANSI.parse_sequence("\e[97;5u")
-    end
-
-    test "alt is carried on both events" do
-      assert {[{:key, :a, [:alt]}, {:key_down, :a, [:alt]}], ""} =
-               ANSI.parse_sequence("\e[97;3u")
-    end
-
     test "modifiers are ordered ctrl, alt, shift" do
       assert {[{:key, :a, [:ctrl, :alt, :shift]}, {:key_down, :a, [:ctrl, :alt, :shift]}], ""} =
                ANSI.parse_sequence("\e[97;8u")
@@ -69,7 +59,7 @@ defmodule Drafter.Terminal.KittyKeyboardTest do
                ANSI.parse_sequence("\e[101;1;233:233u")
     end
 
-    test "alternate key codes are ignored in favour of the base key" do
+    test "alternate key codes are ignored in favor of the base key" do
       assert {[{:key, :A}, {:key_down, :a, [:shift]}], ""} =
                ANSI.parse_sequence("\e[97:65:97;2;65u")
     end

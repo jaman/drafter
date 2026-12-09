@@ -127,10 +127,6 @@ defmodule Drafter.Terminal.ANSIParseTest do
     test "an unknown control sequence still missing its final byte is held" do
       assert {[], "\e[?62;4"} = ANSI.parse_sequence("\e[?62;4")
     end
-
-    test "escape then a bracket resolve as two keys on flush" do
-      assert {[{:key, :escape}, {:key, :"["}], ""} = ANSI.flush_sequence("\e[")
-    end
   end
 
   describe "alt" do

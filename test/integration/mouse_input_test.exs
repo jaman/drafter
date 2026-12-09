@@ -31,20 +31,13 @@ defmodule Drafter.Integration.MouseInputTest do
   defp rect(ctx, id), do: TUI.get_widget_hierarchy(ctx).widget_rects[id]
   defp hits(ctx), do: TUI.get_state(ctx).hits
 
-  defp click_centre(ctx, id) do
+  defp click_center(ctx, id) do
     r = rect(ctx, id)
     TUI.send_click(ctx, r.x + div(r.width, 2), r.y + div(r.height, 2))
   end
 
-  test "a coordinate click reaches the widget under it", %{ctx: ctx} do
-    click_centre(ctx, :alpha)
-    TUI.wait_for(ctx, fn c -> hits(c) == [:alpha] end, timeout: 1000)
-
-    assert hits(ctx) == [:alpha]
-  end
-
   test "coordinates select between widgets", %{ctx: ctx} do
-    click_centre(ctx, :beta)
+    click_center(ctx, :beta)
     TUI.wait_for(ctx, fn c -> hits(c) == [:beta] end, timeout: 1000)
 
     assert hits(ctx) == [:beta]

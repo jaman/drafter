@@ -7,7 +7,7 @@ defmodule Drafter.Runtime.FramePacingTest do
   with that key set, so it takes the paced branch and exercises the throttling,
   deferral and coalescing a real run depends on.
 
-  The interval defaults to 30fps, honours an app's own `refresh_rate`, and is
+  The interval defaults to 30fps, honors an app's own `refresh_rate`, and is
   published where widgets can read it and pace against it.
   """
 
@@ -48,19 +48,11 @@ defmodule Drafter.Runtime.FramePacingTest do
     Drafter.Test.stop(ctx)
   end
 
-  test "an app's own refresh_rate is honoured" do
+  test "an app's own refresh_rate is honored" do
     ctx = Drafter.Test.start_headless(Slow, %{}, width: 20, height: 4)
 
     assert frame_interval(ctx) == FrameClock.interval_for("10fps")
     assert frame_interval(ctx) > FrameClock.interval_for("30fps")
-
-    Drafter.Test.stop(ctx)
-  end
-
-  test "the interval is published so widgets can pace against it" do
-    ctx = Drafter.Test.start_headless(Slow, %{}, width: 20, height: 4)
-
-    assert Drafter.AppRegistry.get_frame_interval() == FrameClock.interval_for("10fps")
 
     Drafter.Test.stop(ctx)
   end

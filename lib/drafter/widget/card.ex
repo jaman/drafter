@@ -28,7 +28,7 @@ defmodule Drafter.Widget.Card do
     * `:border` - border style atom: `:rounded` (default), `:single`, `:double`,
       `:heavy`. An unknown value falls back to `:rounded` at render time
     * `:border_color` - `{r, g, b}` tuple for border characters. Default `nil`,
-      which falls back to the theme's border colour and then to `:color`
+      which falls back to the theme's border color and then to `:color`
     * `:color` - `{r, g, b}` tuple for content text. Default `nil`, which falls back
       to the theme and then to `{200, 200, 200}`
     * `:background` - `{r, g, b}` tuple for the card background. Default `nil`,

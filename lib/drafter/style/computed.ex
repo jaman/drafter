@@ -1,11 +1,11 @@
 defmodule Drafter.Style.Computed do
   @moduledoc """
   Resolves a widget's final style: stylesheet cascade, then inline overrides, then
-  theme colour lookup.
+  theme color lookup.
 
   `for_widget/3` and `for_part/4` each build a match context from the widget's type
   and state, run it through a stylesheet, merge the caller's inline style on top,
-  and resolve the colour-valued keys against the current theme.
+  and resolve the color-valued keys against the current theme.
   `to_segment_style/1` then converts the result into the shape
   `Drafter.Draw.Segment` expects.
 
@@ -17,7 +17,7 @@ defmodule Drafter.Style.Computed do
   contributes `false` for every one of them. `:widget_type` comes from the first
   argument and `:id` and `:classes` from the options.
 
-  ## Colour resolution
+  ## Color resolution
 
   `:color`, `:background` and `:border_color` are passed through
   `Drafter.Style.resolve_color/2` with the theme from

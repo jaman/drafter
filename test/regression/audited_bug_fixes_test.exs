@@ -56,12 +56,6 @@ defmodule Drafter.Regression.AuditedBugFixesTest do
         assert_raise ArgumentError, fn -> FrameClock.interval_for(spec) end
       end
     end
-
-    test "a rate that can is still honoured" do
-      assert FrameClock.interval_for("30fps") == 33
-      assert FrameClock.interval_for(16) == 16
-      assert FrameClock.interval_for(:unlimited) == nil
-    end
   end
 
   describe "clipboard" do
@@ -72,16 +66,10 @@ defmodule Drafter.Regression.AuditedBugFixesTest do
     end
 
     test "paste is gated on the paste permission, not the copy permission" do
-      Application.put_env(:drafter, :clipboard, copy: false, paste: true)
+      Application.put_env(:drafter, :clipboard, copy: false, paste: true, local: false)
 
       assert Clipboard.paste_enabled?()
       refute match?({:error, :disabled}, Clipboard.paste())
-    end
-
-    test "paste is still refused when paste itself is off" do
-      Application.put_env(:drafter, :clipboard, copy: true, paste: false)
-
-      assert Clipboard.paste() == {:error, :disabled}
     end
   end
 

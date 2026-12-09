@@ -44,7 +44,8 @@ defmodule Drafter.Widget.TextInput do
     * `:readonly` - `t:boolean/0`; same handling as `:disabled`. Default `false`.
     * `:password` - `t:boolean/0`, render each character as `•`. Default `false`.
     * `:restrict` - a `t:Regex.t/0` or a string pattern compiled with
-      `Regex.compile!/1`; only matching characters may be typed. Default `nil`.
+      `Regex.compile!/1`; only matching characters may be typed or pasted, and a
+      paste holding any other character is refused whole. Default `nil`.
     * `:type` - `:text | :integer | :number`. Default `:text`. `:integer` allows
       `0-9` and `-`, `:number` also allows `.`, and both apply on top of
       `:restrict`.
@@ -56,12 +57,13 @@ defmodule Drafter.Widget.TextInput do
       field as one row with no border columns.
     * `:prefix` - `t:String.t/0` drawn before the text, such as a search icon. It
       is not part of the value and cannot be edited. Default `""`.
-    * `:class` - theme class atom or list of them, normalised by
+    * `:class` - theme class atom or list of them, normalized by
       `Drafter.Style.normalize_classes/1` and reaching `mount/1` as `:classes`.
       Default `[]`.
-    * `:max_length` - `t:pos_integer/0` cap on the number of characters. Default
-      `nil`, no cap. Read by `mount/1` and `update/2` only; the `text_input/1`
-      element does not forward it.
+    * `:max_length` - `t:pos_integer/0` cap on the number of characters. A
+      keystroke or paste that would exceed it is refused whole; selected text it
+      replaces does not count. Default `nil`, no cap. Read by `mount/1` and
+      `update/2` only; the `text_input/1` element does not forward it.
     * `:width` - `t:pos_integer/0` inner width the scroll offset works against.
       Default `40` when mounting directly. A `:width` in `opts` is ignored by the
       element, which always uses the allocated rect width less the two border
@@ -90,7 +92,8 @@ defmodule Drafter.Widget.TextInput do
     * `Ctrl+←` / `Ctrl+→` — jump by word
     * `Shift+←` / `Shift+→` / `Shift+Home` / `Shift+End` — extend selection
     * `Ctrl+A` — select all
-    * `Ctrl+C` / `Ctrl+X` / `Ctrl+V` — copy, cut, paste
+    * `Ctrl+C` / `Ctrl+X` / `Ctrl+V` — copy, cut and paste through `Drafter.Clipboard`;
+      these four keys follow `:clipboard_keys`, see `Drafter.Clipboard.key/1`
     * `Ctrl+U` — delete from cursor to start of line
     * `Ctrl+K` — delete from cursor to end of line
     * `Ctrl+W` — delete word to the left of cursor
@@ -348,9 +351,9 @@ defmodule Drafter.Widget.TextInput do
 
   Most handled events return `{:ok, new_state}`; `enter` with an `:on_submit`
   returns `{:ok, cleared_state, actions}`; `ctrl` with an unhandled key and `enter`
-  without an `:on_submit` return `{:bubble, state}`; a keystroke the restriction
-  rejects, a backspace at position zero and a delete at the end return
-  `{:noreply, state}`.
+  without an `:on_submit` return `{:bubble, state}`; a keystroke or paste that
+  `:restrict`, `:type` or `:max_length` refuses, a backspace at position zero and a
+  delete at the end return `{:noreply, state}`.
 
       iex> state = Drafter.Widget.TextInput.mount(%{focused: true})
       iex> {:ok, typed} = Drafter.Widget.TextInput.handle_event({:char, ?a}, state)
@@ -426,12 +429,9 @@ defmodule Drafter.Widget.TextInput do
 
   defp handle_focused_event({:key, :backspace}, state), do: handle_backspace(state)
   defp handle_focused_event({:key, :delete}, state), do: handle_delete_key(state)
-  defp handle_focused_event({:key, key, [:ctrl]}, state), do: handle_ctrl_key(state, key)
 
-  defp handle_focused_event({:key, key, [:ctrl, :shift]}, state) when key in [:left, :right],
-    do: handle_word_selection(state, key)
-
-  defp handle_focused_event({:key, _key, [:ctrl | _]}, state), do: {:bubble, state}
+  defp handle_focused_event({:key, key, mods} = event, state) when is_list(mods),
+    do: handle_modified_key(Drafter.Clipboard.action(key, mods), event, state)
 
   defp handle_focused_event({:key, :enter}, state) when state.on_submit != nil do
     new_state = %{
@@ -459,7 +459,7 @@ defmodule Drafter.Widget.TextInput do
   end
 
   defp handle_focused_event({:bracketed_paste, content}, state) do
-    insert_string(state, String.replace(content, ~r/[\r\n]+/, " "))
+    insert_string(state, single_line(content))
   end
 
   defp handle_focused_event({:char, char}, state) when is_integer(char) do
@@ -581,12 +581,21 @@ defmodule Drafter.Widget.TextInput do
     end
   end
 
-  defp handle_ctrl_key(state, :c) do
+  defp handle_modified_key(nil, {:key, key, [:ctrl]}, state), do: handle_ctrl_key(state, key)
+
+  defp handle_modified_key(nil, {:key, key, [:ctrl, :shift]}, state) when key in [:left, :right],
+    do: handle_word_selection(state, key)
+
+  defp handle_modified_key(nil, {:key, _key, [:ctrl | _]}, state), do: {:bubble, state}
+  defp handle_modified_key(nil, _event, state), do: {:noreply, state}
+  defp handle_modified_key(action, _event, state), do: clipboard_action(action, state)
+
+  defp clipboard_action(:copy, state) do
     if Selection.has_selection?(state), do: Clipboard.copy_selection(state)
     {:noreply, state}
   end
 
-  defp handle_ctrl_key(state, :x) do
+  defp clipboard_action(:cut, state) do
     if Selection.has_selection?(state) do
       new_state = Clipboard.cut_selection(state)
       trigger_change(new_state)
@@ -596,13 +605,10 @@ defmodule Drafter.Widget.TextInput do
     end
   end
 
-  defp handle_ctrl_key(state, :v) do
-    new_state = Clipboard.paste_from_clipboard(state)
-    trigger_change(new_state)
-    {:ok, new_state}
-  end
+  defp clipboard_action(:paste, state),
+    do: insert_string(state, single_line(Clipboard.clipboard_text()))
 
-  defp handle_ctrl_key(state, :a) do
+  defp clipboard_action(:select_all, state) do
     text_length = String.length(state.text)
 
     new_state = %{
@@ -656,11 +662,7 @@ defmodule Drafter.Widget.TextInput do
   end
 
   defp try_insert_char(state, char_str) do
-    printable = Validation.printable_char?(char_str)
-    can_insert = Validation.can_insert_char?(state)
-    allowed = Validation.char_allowed?(state, char_str)
-
-    if printable and can_insert and allowed do
+    if Validation.printable_char?(char_str) and Validation.insertable?(state, char_str) do
       if Selection.has_selection?(state) do
         new_state = Selection.insert_char_replace_selection(state, char_str)
         trigger_change(new_state)
@@ -979,6 +981,13 @@ defmodule Drafter.Widget.TextInput do
   end
 
   defp insert_string(state, str) do
+    if Validation.insertable?(state, str),
+      do: splice_string(state, str),
+      else: {:noreply, state}
+  end
+
+  defp splice_string(state, str) do
+    state = delete_any_selection(state)
     {before, after_text} = String.split_at(state.text, state.cursor_position)
     new_text = before <> str <> after_text
 
@@ -995,6 +1004,12 @@ defmodule Drafter.Widget.TextInput do
     trigger_change(new_state)
     {:ok, new_state}
   end
+
+  defp delete_any_selection(state) do
+    if Selection.has_selection?(state), do: Selection.delete_selection(state), else: state
+  end
+
+  defp single_line(text), do: String.replace(text, ~r/[\r\n]+/, " ")
 
   defp trigger_change(state) do
     if state.on_change do

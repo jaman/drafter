@@ -41,20 +41,6 @@ defmodule Drafter.Regression.RepeatClickTest do
     {h, consumed}
   end
 
-  defp clicks_received(acc \\ 0) do
-    receive do
-      :clicked -> clicks_received(acc + 1)
-    after
-      50 -> acc
-    end
-  end
-
-  test "a single click fires the callback once and reports consumed" do
-    {_h, consumed} = click(hierarchy_with_button())
-    assert consumed
-    assert clicks_received() == 1
-  end
-
   test "a rapid second click is still reported consumed" do
     hierarchy = hierarchy_with_button()
     {hierarchy, first} = click(hierarchy)

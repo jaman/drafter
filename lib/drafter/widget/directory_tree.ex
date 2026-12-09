@@ -3,7 +3,7 @@ defmodule Drafter.Widget.DirectoryTree do
   A live file-system tree widget that reads directories lazily as nodes are expanded.
 
   The root directory is expanded by default. Directories are rendered in blue with a `▼`
-  or `▶` indicator; files are rendered in the default foreground colour. Selecting a file
+  or `▶` indicator; files are rendered in the default foreground color. Selecting a file
   (Enter, Space, or click) updates `:selected_file` and calls `:on_file_select` if provided.
 
   Horizontal scrolling is available when path names are wider than the widget via the
@@ -405,7 +405,7 @@ defmodule Drafter.Widget.DirectoryTree do
   @doc """
   Turns the `{:directory_tree, opts}` element into a props map for `mount/1`.
 
-  The positional argument is ignored. `:class` is normalised into `:classes`,
+  The positional argument is ignored. `:class` is normalized into `:classes`,
   `:on_select` and `:on_file_select` are wrapped by
   `Drafter.Widget.Callback.wrap_1/1`, and `:__app_module__` becomes `:app_module`.
   `:handles` is included only when given, so its default lives in `mount/1`.

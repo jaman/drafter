@@ -108,7 +108,7 @@ defmodule Drafter.Widget.SelectionList do
   @doc """
   Builds the widget state from `props`.
 
-  Options are normalised into `%{id: id, label: label}` maps and `:selected` is
+  Options are normalized into `%{id: id, label: label}` maps and `:selected` is
   turned into the matching set of indices. `:highlighted_index` and
   `:scroll_offset` always start at `0`.
 
@@ -198,7 +198,7 @@ defmodule Drafter.Widget.SelectionList do
   Merges `props` into `state` verbatim.
 
   Every key in `props` lands on the state as given, including keys the struct does
-  not declare, and `:options` is stored without being normalised — so a re-render
+  not declare, and `:options` is stored without being normalized — so a re-render
   that goes through this must already supply `%{id: _, label: _}` maps.
   `:selection_mode` and `:on_item_toggle` keep their current value when absent.
 
@@ -229,7 +229,7 @@ defmodule Drafter.Widget.SelectionList do
   Handles the list's own events, replacing the dispatch `use Drafter.Widget` would
   otherwise generate.
 
-  Recognised events, each returning `{:ok, new_state}`:
+  Recognized events, each returning `{:ok, new_state}`:
 
     * `{:key, :up}` / `{:key, :down}` - move `:highlighted_index`, clamped at both
       ends, adjusting `:scroll_offset` to keep it within `:visible_height`

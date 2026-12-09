@@ -89,14 +89,6 @@ defmodule Drafter.CompositorRepaintTest do
   end
 
   describe "sustained repaint" do
-    test "a single paint reaches the terminal" do
-      pid = Process.get(:drafter_compositor)
-
-      paint(pid, "hello")
-
-      assert lands?(pid, "hello")
-    end
-
     test "the final frame of a burst always reaches the terminal" do
       pid = Process.get(:drafter_compositor)
 

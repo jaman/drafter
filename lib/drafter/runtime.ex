@@ -1,6 +1,6 @@
 defmodule Drafter.Runtime do
   @moduledoc """
-  Behaviour for pluggable application runtime backends.
+  Behavior for pluggable application runtime backends.
 
   A *runtime backend* adapts an application style to Drafter's event loop: how an
   app produces its initial state, and how it turns the loop's messages — input
@@ -12,7 +12,7 @@ defmodule Drafter.Runtime do
   Drafter: `Drafter.Runtime.Callback`, the default, taking `mount/1` and
   `handle_event/2,3`; and `Drafter.Runtime.Reducer`, taking `init/1` and `update/2`.
 
-  `render/1` is not part of this behaviour. The renderer calls the app's `render/1`
+  `render/1` is not part of this behavior. The renderer calls the app's `render/1`
   directly, so every backend requires the app to define it.
   """
 
@@ -125,7 +125,7 @@ defmodule Drafter.Runtime do
   @doc """
   Normalize a backend shorthand or module to a backend module.
 
-  Recognised shorthands are `:callback`, `:reducer` and `:shared`. Any other atom is
+  Recognized shorthands are `:callback`, `:reducer` and `:shared`. Any other atom is
   returned unchanged, so a backend module may be given directly.
 
   ## Examples

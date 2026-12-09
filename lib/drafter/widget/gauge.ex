@@ -4,9 +4,9 @@ defmodule Drafter.Widget.Gauge do
   protocol and as braille cells elsewhere (see `:renderer`).
 
   The arc spans 260° (from ~8 o'clock to ~4 o'clock through the top). The
-  filled portion is coloured green below the low threshold, orange between
+  filled portion is colored green below the low threshold, orange between
   thresholds, and red above the high threshold. The unfilled track is rendered
-  in dim grey. The numeric percentage is displayed centred below the arc.
+  in dim gray. The numeric percentage is displayed centered below the arc.
 
   ## Component tag
 
@@ -21,9 +21,9 @@ defmodule Drafter.Widget.Gauge do
     * `:value` - float in `0.0..1.0`. Default `0.0`. Shown as `round(value * 100)%`
     * `:label` - `t:String.t/0` title displayed on a row above the arc. Default
       `nil`, which reclaims that row for the arc
-    * `:low_threshold` - fraction where the colour changes to `:mid_color`. Default
+    * `:low_threshold` - fraction where the color changes to `:mid_color`. Default
       `0.8`
-    * `:high_threshold` - fraction where the colour changes to `:high_color`.
+    * `:high_threshold` - fraction where the color changes to `:high_color`.
       Default `0.9`
     * `:low_color` - `{r, g, b}` for the low range. Default `{80, 200, 80}`
     * `:mid_color` - `{r, g, b}` for the mid range. Default `{220, 140, 0}`
@@ -38,7 +38,7 @@ defmodule Drafter.Widget.Gauge do
     * `:height` - read only by `preferred_height/2`, never by `mount/1`. Default `5`
 
   `update/2` re-reads only `:value`, `:label` and `:renderer`; the thresholds and
-  every colour are mount-only. Through the component tree a re-render narrows that
+  every color are mount-only. Through the component tree a re-render narrows that
   further to `:value` and `:label`, so `:renderer` is mount-only there too.
 
   ## Widget value
@@ -136,7 +136,7 @@ defmodule Drafter.Widget.Gauge do
 
   With `renderer: :text`, or with a graphics protocol the terminal does not support,
   the arc is drawn as braille cells and the percentage is overlaid on the row that
-  falls just below the arc's centre. Otherwise blank rows are emitted for the image
+  falls just below the arc's center. Otherwise blank rows are emitted for the image
   the widget server transmits separately, with the percentage on the last row. A
   `:label` takes the first row in either case.
   """
@@ -266,7 +266,7 @@ defmodule Drafter.Widget.Gauge do
   Folds fresh props into `state`, re-reading only `:value`, `:label` and
   `:renderer`.
 
-  The thresholds and every colour keep the values they were mounted with, whatever
+  The thresholds and every color keep the values they were mounted with, whatever
   `props` contains.
 
       iex> g = Drafter.Widget.Gauge.mount(%{value: 0.1})
@@ -331,7 +331,7 @@ defmodule Drafter.Widget.Gauge do
 
   @doc """
   Narrows the props a re-render feeds to `update/2` to `:value` and `:label`, so
-  `:renderer`, the thresholds and the colours stay as mounted.
+  `:renderer`, the thresholds and the colors stay as mounted.
   """
   @spec update_props_from_mount(Drafter.Widget.props(), t(), keyword()) :: Drafter.Widget.props()
   def update_props_from_mount(mount_props, _existing_state, _opts) do

@@ -18,7 +18,7 @@ defmodule Drafter.Widget.OptionList do
       option_list(items, opts)
 
   The positional `items` list supplies the options, falling back to `opts[:options]`
-  when it is empty. `from_component_opts/2` normalises each entry, so through the
+  when it is empty. `from_component_opts/2` normalizes each entry, so through the
   element an option may be given as a `{label, id}` tuple, a plain string used as
   both id and label, or a map containing `:id`. `:visible_height` defaults to the
   height of the rect the parent allocated.
@@ -27,7 +27,7 @@ defmodule Drafter.Widget.OptionList do
 
     * `:options` - list of option maps, used when no positional `items` are given.
       Default `[]`. `mount/1` needs each entry to carry `:disabled` already, so
-      build them with `option/3`; `from_component_opts/2` normalises looser forms.
+      build them with `option/3`; `from_component_opts/2` normalizes looser forms.
     * `:selected` - id of the option to mark selected and highlight initially.
       Default `nil`, which highlights index `0`. Read by `from_component_opts/2`
       only — `mount/1` ignores both it and the `:highlighted_index` that function
@@ -444,7 +444,7 @@ defmodule Drafter.Widget.OptionList do
   Merges `props` into `state` verbatim.
 
   Every key in `props` lands on the state as given, including keys the struct does
-  not declare and `:options` entries that have not been normalised.
+  not declare and `:options` entries that have not been normalized.
 
       iex> options = [Drafter.Widget.OptionList.option("a", "A")]
       iex> state = Drafter.Widget.OptionList.mount(%{options: options})
@@ -488,7 +488,7 @@ defmodule Drafter.Widget.OptionList do
   Builds the props map for an `{:option_list, items, opts}` element.
 
   `items` is used when it is a non-empty list, otherwise `opts[:options]`,
-  defaulting to `[]`. Each entry is normalised: a `{label, id}` tuple, a plain
+  defaulting to `[]`. Each entry is normalized: a `{label, id}` tuple, a plain
   string used as both id and label, or a map already carrying `:id`, which keeps
   its own `:selected` and `:disabled` when it has them. The option whose id matches
   `:selected` is marked selected.

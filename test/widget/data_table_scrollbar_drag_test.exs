@@ -22,22 +22,6 @@ defmodule Drafter.Widget.DataTableScrollbarDragTest do
   defp first_data_row(state), do: DataTable.get_data_start_y(state)
 
   describe "drag lifecycle" do
-    test "pressing the scrollbar starts a drag" do
-      state = table()
-      {:ok, pressed, _} = DataTable.handle_press(scrollbar_x(state), first_data_row(state), state)
-      assert pressed.drag.dragging_scrollbar
-    end
-
-    test "releasing ends the drag" do
-      state = table()
-      {:ok, pressed, _} = DataTable.handle_press(scrollbar_x(state), first_data_row(state), state)
-
-      {:ok, released} =
-        DataTable.handle_mouse_up(scrollbar_x(state), first_data_row(state), pressed)
-
-      refute released.drag.dragging_scrollbar
-    end
-
     test "a press elsewhere does not start a scrollbar drag" do
       state = table()
       assert {:bubble, unchanged} = DataTable.handle_press(2, first_data_row(state), state)

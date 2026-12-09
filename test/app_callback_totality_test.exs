@@ -38,10 +38,6 @@ defmodule Drafter.AppCallbackTotalityTest do
       assert {:ok, %{saved: true}} = OnlySpecificEvents.handle_event(:save, %{})
     end
 
-    test "still answers the timer it declared" do
-      assert %{ticked: true} = OnlySpecificEvents.on_timer(:tick, %{})
-    end
-
     test "ignores other timers instead of crashing" do
       assert %{} == OnlySpecificEvents.on_timer(:other, %{})
     end

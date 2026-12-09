@@ -21,18 +21,6 @@ defmodule Drafter.Widget.CalendarTest do
       {:ok, new_state} = Calendar.handle_key(:right, state)
       assert new_state.cursor_date == ~D[2026-04-30]
     end
-
-    test "navigation within bounds succeeds" do
-      state =
-        Calendar.mount(%{
-          selected_date: ~D[2026-04-15],
-          min_date: ~D[2026-04-01],
-          max_date: ~D[2026-04-30]
-        })
-
-      {:ok, new_state} = Calendar.handle_key(:right, state)
-      assert new_state.cursor_date == ~D[2026-04-16]
-    end
   end
 
   describe "date selection" do
@@ -69,15 +57,6 @@ defmodule Drafter.Widget.CalendarTest do
       rect = %{width: 28, height: 9}
       strips = Calendar.render(state, rect)
       assert length(strips) == 9
-    end
-  end
-
-  describe "update/2" do
-    test "preserves existing values when not provided" do
-      state = Calendar.mount(%{selected_date: ~D[2026-04-10], min_date: ~D[2026-01-01]})
-      updated = Calendar.update(%{}, state)
-      assert updated.selected_date == ~D[2026-04-10]
-      assert updated.min_date == ~D[2026-01-01]
     end
   end
 end

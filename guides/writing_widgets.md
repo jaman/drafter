@@ -95,14 +95,14 @@ end
 
 | Key | Type | Description |
 |-----|------|-------------|
-| `:fg` | `{r, g, b}` or theme atom | Foreground colour |
-| `:bg` | `{r, g, b}` or theme atom | Background colour |
+| `:fg` | `{r, g, b}` or theme atom | Foreground color |
+| `:bg` | `{r, g, b}` or theme atom | Background color |
 | `:bold` | `boolean` | Bold text |
 | `:italic` | `boolean` | Italic text |
 | `:underline` | `boolean` | Underlined text |
 | `:strikethrough` | `boolean` | Strikethrough text |
 
-Theme colour atoms (`:foreground`, `:background`, `:accent`, `:success`,
+Theme color atoms (`:foreground`, `:background`, `:accent`, `:success`,
 `:warning`, `:error`, `:text_muted`) are resolved to RGB at render time so
 your widget respects the active theme automatically.
 
@@ -303,7 +303,7 @@ clips content and appends the scrollbar in `post_render`.
 ### Custom traits
 
 Define a custom trait by implementing the `Drafter.Widget.Trait`
-behaviour:
+behavior:
 
 ```elixir
 defmodule MyApp.Trait.Highlightable do

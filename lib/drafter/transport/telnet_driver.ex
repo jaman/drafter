@@ -27,6 +27,7 @@ defmodule Drafter.Transport.TelnetDriver do
 
   defstruct [
     :socket,
+    :tcp,
     :event_manager,
     :size,
     :session,
@@ -82,17 +83,23 @@ defmodule Drafter.Transport.TelnetDriver do
 
   @impl GenServer
   def init(opts) do
-    socket = Keyword.fetch!(opts, :socket)
-    :inet.setopts(socket, [{:active, true}])
-    {:ok, %__MODULE__{socket: socket, session: Keyword.get(opts, :session), size: {80, 24}}}
+    state = %__MODULE__{
+      socket: Keyword.fetch!(opts, :socket),
+      tcp: Keyword.fetch!(opts, :tcp),
+      session: Keyword.get(opts, :session),
+      size: {80, 24}
+    }
+
+    state.tcp.setopts(state.socket, active: true)
+    {:ok, state}
   end
 
   @impl GenServer
   def handle_call({:setup, event_manager, opts}, _from, state) do
-    negotiate_telnet_options(state.socket)
+    negotiate_telnet_options(state)
     key_release = Keyword.get(opts, :key_release, false)
 
-    send_raw(state.socket, [
+    send_raw(state, [
       ANSI.enter_alt_screen(),
       ANSI.hide_cursor(),
       ANSI.clear_screen(),
@@ -106,14 +113,14 @@ defmodule Drafter.Transport.TelnetDriver do
   end
 
   def handle_call({:probe, timeout}, _from, state) do
-    :inet.setopts(state.socket, [{:active, false}])
+    state.tcp.setopts(state.socket, active: false)
 
-    write = fn data -> :gen_tcp.send(state.socket, IO.iodata_to_binary(data)) end
-    read = fn slice -> recv_slice(state.socket, slice) end
+    write = fn data -> send_raw(state, data) end
+    read = fn slice -> recv_slice(state, slice) end
 
     {protocol, leftover} = Probe.run(write, read, timeout: timeout)
 
-    :inet.setopts(state.socket, [{:active, true}])
+    state.tcp.setopts(state.socket, active: true)
     send(self(), {:tcp, state.socket, leftover})
 
     {:reply, {:ok, protocol}, state}
@@ -131,9 +138,9 @@ defmodule Drafter.Transport.TelnetDriver do
 
   def handle_call(:cleanup, _from, state) do
     if state.raw_mode do
-      :inet.setopts(state.socket, [{:linger, {true, 2}}])
+      state.tcp.setopts(state.socket, linger: {true, 2})
 
-      send_raw(state.socket, [
+      send_raw(state, [
         keyboard_protocol_off(state.key_release),
         ANSI.disable_mouse(),
         ANSI.show_cursor(),
@@ -141,12 +148,12 @@ defmodule Drafter.Transport.TelnetDriver do
       ])
     end
 
-    :gen_tcp.close(state.socket)
+    state.tcp.close(state.socket)
     {:reply, :ok, %{state | raw_mode: false, key_release: false}}
   end
 
   def handle_call({:driver_write, data}, _from, state) do
-    if state.raw_mode, do: send_raw(state.socket, data)
+    if state.raw_mode, do: send_raw(state, data)
     {:reply, :ok, state}
   end
 
@@ -212,7 +219,7 @@ defmodule Drafter.Transport.TelnetDriver do
 
   def handle_info(_msg, state), do: {:noreply, state}
 
-  defp negotiate_telnet_options(socket) do
+  defp negotiate_telnet_options(state) do
     iac = @iac
     will = @telnet_will
     do_cmd = @telnet_do
@@ -222,7 +229,7 @@ defmodule Drafter.Transport.TelnetDriver do
     ttype = @telnet_ttype
 
     payload = <<iac, will, echo, iac, will, sga, iac, do_cmd, naws, iac, do_cmd, ttype>>
-    :gen_tcp.send(socket, payload)
+    send_raw(state, payload)
   end
 
   defp end_session(%__MODULE__{session: session} = state) when is_pid(session) do
@@ -241,8 +248,8 @@ defmodule Drafter.Transport.TelnetDriver do
   defp keyboard_protocol_off(true), do: [KittyKeyboard.pop()]
   defp keyboard_protocol_off(false), do: []
 
-  defp send_raw(socket, data) do
-    :gen_tcp.send(socket, IO.iodata_to_binary(data))
+  defp send_raw(%__MODULE__{tcp: tcp, socket: socket}, data) do
+    tcp.send(socket, IO.iodata_to_binary(data))
   end
 
   defp schedule_input_flush(""), do: :ok
@@ -301,8 +308,8 @@ defmodule Drafter.Transport.TelnetDriver do
 
   defp strip_iac(<<>>, size, signals), do: {<<>>, size, signals}
 
-  defp recv_slice(socket, slice) do
-    case :gen_tcp.recv(socket, 0, slice) do
+  defp recv_slice(%__MODULE__{tcp: tcp, socket: socket}, slice) do
+    case tcp.recv(socket, 0, slice) do
       {:ok, bytes} -> {:ok, bytes}
       {:error, :timeout} -> :timeout
       {:error, reason} -> {:error, reason}
@@ -318,7 +325,7 @@ defmodule Drafter.Transport.TelnetDriver do
 
   defp apply_signal(:ask_terminal_type, state) do
     send_raw(
-      state.socket,
+      state,
       <<@iac, @telnet_sb, @telnet_ttype, @telnet_ttype_send, @iac, @telnet_se>>
     )
 

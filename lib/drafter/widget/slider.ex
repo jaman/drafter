@@ -415,7 +415,7 @@ defmodule Drafter.Widget.Slider do
 
   The positional argument is ignored. `:value` is the bound value for that key, so `bind: :key` reads it from
   `opts[:__app_state__]`, and `:on_change` is the binding's writer. `:class` is
-  normalised into `:classes` and `:__app_module__` into `:app_module`.
+  normalized into `:classes` and `:__app_module__` into `:app_module`.
 
       iex> props = Drafter.Widget.Slider.from_component_opts(nil, min: 0, max: 10, step: 1)
       iex> {props.value, props.min, props.max, props.step}

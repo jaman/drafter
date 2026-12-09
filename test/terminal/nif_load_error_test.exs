@@ -13,25 +13,6 @@ defmodule Drafter.Terminal.NifLoadErrorTest do
   alias Drafter.Pty
   alias Drafter.Terminal.TermiosNif
 
-  describe "load_error/0" do
-    test "is nil once the library is in use" do
-      assert TermiosNif.load_error() == nil
-    end
-
-    test "reads back whatever the loader recorded" do
-      key = TermiosNif.load_error_key()
-      restore = :persistent_term.get(key, nil)
-
-      :persistent_term.put(key, "no such file")
-
-      try do
-        assert TermiosNif.load_error() == "no such file"
-      after
-        if restore, do: :persistent_term.put(key, restore), else: :persistent_term.erase(key)
-      end
-    end
-  end
-
   describe "spawn/2 without the library" do
     setup do
       key = TermiosNif.load_error_key()

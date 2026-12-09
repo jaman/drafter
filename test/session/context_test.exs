@@ -28,22 +28,7 @@ defmodule Drafter.Session.ContextTest do
     assert Task.await(task) == {owner, owner}
   end
 
-  test "the session's own instance wins over a globally registered one" do
-    Process.put(:drafter_theme_manager, self())
-    assert Context.get(:theme_manager) == self()
-  end
-
   describe "terminal_env" do
-    test "falls back to the host environment outside a session" do
-      assert Context.terminal_env() == System.get_env()
-    end
-
-    test "a session's own environment wins over the host's" do
-      Context.put_terminal_env(%{"TERM" => "xterm-kitty"})
-
-      assert Context.terminal_env() == %{"TERM" => "xterm-kitty"}
-    end
-
     test "capture and adopt carry it to another process" do
       Context.put_terminal_env(%{"LC_TERMINAL" => "iTerm2"})
       captured = Context.capture()

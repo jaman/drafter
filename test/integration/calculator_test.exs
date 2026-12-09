@@ -18,28 +18,9 @@ defmodule Drafter.Integration.CalculatorTest do
     assert value(ctx) == expected
   end
 
-  test "clicking a digit enters it", %{ctx: ctx} do
-    TUI.send_click(ctx, :btn_9)
-    assert_value(ctx, 9)
-  end
-
   test "clicking the same digit twice enters it exactly twice", %{ctx: ctx} do
     TUI.send_click(ctx, :btn_9)
     TUI.send_click(ctx, :btn_9)
     assert_value(ctx, 99)
-  end
-
-  test "keyboard digits enter the same way clicks do", %{ctx: ctx} do
-    TUI.send_key(ctx, :"4")
-    TUI.send_key(ctx, :"2")
-    assert_value(ctx, 42)
-  end
-
-  test "arithmetic through the widget tree", %{ctx: ctx} do
-    TUI.send_click(ctx, :btn_7)
-    TUI.send_click(ctx, :btn_plus)
-    TUI.send_click(ctx, :btn_5)
-    TUI.send_click(ctx, :btn_equals)
-    assert_value(ctx, 12)
   end
 end

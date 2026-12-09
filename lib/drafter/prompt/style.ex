@@ -1,10 +1,10 @@
 defmodule Drafter.Prompt.Style do
   @moduledoc """
-  The colours and symbols prompts are drawn with.
+  The colors and symbols prompts are drawn with.
 
-  `current/1` reads the colours from the active `Drafter.Theme` and the symbols from
+  `current/1` reads the colors from the active `Drafter.Theme` and the symbols from
   the active skin: `:ascii` gives 7-bit symbols, every other skin gives Unicode ones.
-  Colours are left out when the `NO_COLOR` environment variable is set to anything
+  Colors are left out when the `NO_COLOR` environment variable is set to anything
   but the empty string.
 
       style = Drafter.Prompt.Style.current()
@@ -77,7 +77,7 @@ defmodule Drafter.Prompt.Style do
   The style for the calling process.
 
   `overrides` replaces fields of the result: `:accent`, `:success`, `:error`,
-  `:warning` and `:muted` take `{r, g, b}` colours, `:symbols` a map merged over the
+  `:warning` and `:muted` take `{r, g, b}` colors, `:symbols` a map merged over the
   built-in symbols, `:spinner` a list of symbols, and `:color` a boolean.
   """
   @spec current(keyword()) :: t()

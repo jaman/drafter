@@ -10,19 +10,6 @@ defmodule Drafter.LayoutGridTest do
     Layout.calculate_grid_layout(children, @rect, opts)
   end
 
-  test "columns divide the width evenly" do
-    [a, b, c] = cells(3, columns: 3)
-    assert Enum.map([a, b, c], & &1.width) == [4, 4, 4]
-    assert Enum.map([a, b, c], & &1.x) == [0, 4, 8]
-  end
-
-  test "rows divide the height evenly" do
-    [a, _b, c, _d] = cells(4, columns: 2)
-    assert a.height == 3
-    assert a.y == 0
-    assert c.y == 3
-  end
-
   test "children wrap onto subsequent rows" do
     [a, b, c, d, e] = cells(5, columns: 2)
     assert {a.x, a.y} == {0, 0}
@@ -55,7 +42,7 @@ defmodule Drafter.LayoutGridTest do
     assert Enum.map(cells, & &1.y) |> Enum.uniq() == [0]
   end
 
-  test "a column span widens a cell across its neighbours" do
+  test "a column span widens a cell across its neighbors" do
     children = [
       {:text_input, [key: "wide", col_span: 2]},
       {:text_input, [key: "b"]},

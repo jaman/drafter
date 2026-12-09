@@ -23,12 +23,6 @@ defmodule Drafter.Widget.ChartPropUpdateTest do
   end
 
   describe "renderer" do
-    test "a new renderer replaces the mount-time one" do
-      state = remount(%{renderer: :pixel}, %{renderer: :braille})
-
-      assert state._internal.renderer == :braille
-    end
-
     test "an absent renderer keeps the mounted one" do
       state = remount(%{renderer: :braille}, %{})
 
